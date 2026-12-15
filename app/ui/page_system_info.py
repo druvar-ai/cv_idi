@@ -10,9 +10,9 @@ def render_system_info_page() -> None:
 
     tab1, tab2, tab3, tab4 = st.tabs([
         "System Architecture",
-        "Classical CV Techniques",
+        "Classical & Intelligent CV Techniques",
         "Datasets & Licensing",
-        "Phase 1 Limitations & Phase 2 Roadmap"
+        "Phase 2 Status & Limitations"
     ])
 
     with tab1:
@@ -116,21 +116,15 @@ def render_system_info_page() -> None:
         """)
 
     with tab4:
-        st.subheader("Phase 1 Technical Limitations & Phase 2 Deep Learning Roadmap")
+        st.subheader("Phase 2 Multi-Model Integration & Verified Limitations")
         st.markdown("""
-        ### Observed Limitations of Classical Computer Vision (Phase 1)
-        1. **Sensitivity to Illumination and Shadows:**
-           - Optical glare, non-uniform specular reflections on metallic solder joints, and fluctuating ambient lighting cause spurious false-positive difference blobs.
-        2. **Sub-Pixel Registration Artifacts:**
-           - Non-rigid board warpage or board thermal flexing cannot be fully modeled by global affine or homography transforms, leaving 1–2 pixel edge misalignments that require aggressive morphological filtering.
-        3. **Rigid Rule Thresholding:**
-           - Fixed geometric thresholds (such as circularity $\\ge 0.52$ or aspect ratio $\\ge 1.7$) can struggle with boundary-case defects that share hybrid geometric traits (e.g., a wide mousebite resembling a mild open trace).
-        4. **Component Surface Texture Variation:**
-           - Passive SMD resistors from different component vendors possess varying laser-etched markings, causing Normalized Cross-Correlation to occasionally drop even when properly seated.
-
-        ### Phase 2 Intelligent Machine Vision Proposal
-        In Phase 2, the classical baseline will be complemented with deep learning:
-        - **Module A Extension:** Fine-tuned YOLOv11 / RT-DETR for real-time bounding box detection directly on multi-scale bare PCB images.
-        - **Module B Extension:** Siamese Feature Networks and Contrastive Learning to match assembled components invariant to vendor markings and ambient lighting.
-        - **Anomaly Detection:** Reconstruction-based unsupervised autoencoders (e.g. PatchCore / FastFlow) trained on defect-free boards to detect novel or subtle solder bridging without requiring massive defect training sets.
+        ### Phase 2 Implemented Capabilities
+        - **Module A (Bare PCB):**
+          - **Classical CV (Preserved):** ORB-RANSAC alignment + dual-polarity subtraction + deterministic DeepPCB rules.
+          - **YOLO11 (Supervised Detection):** Trained on group-disjoint DeepPCB splits (`775` train, `200` val, `500` held-out test) across all 6 defect classes (`open`, `short`, `mouse_bite`, `spur`, `pin_hole`, `spurious_copper`).
+          - **PatchCore (Normal-Only Anomaly Detection):** WideResNet-50-2 `layer2`+`layer3` feature extraction with greedy coreset memory bank fit strictly on defect-free `_temp.jpg` boards, producing image-level anomaly scores and localized heatmaps.
+          - **Hybrid Mode:** Executes Classical CV, YOLO11, and PatchCore with IoU + containment deduplication and multi-source evidence arbitration (`PASS` / `FAIL` / `REVIEW`).
+        - **Module B (Assembled PCBA):**
+          - **Classical CV (Preserved):** Homography + NCC + principal-moment orientation analysis.
+          - **PCBA PatchCore & Siamese Extensions:** Explicitly audited and deferred due to single-board dataset constraints (`1` defect-free template board, `1` annotated defective pair in Enics/NanoNets). Clean extension interfaces are provided in `app/models/pcba_extensions.py`.
         """)

@@ -1,0 +1,30 @@
+# Phase 2 Bare PCB Model Routing, Hybrid Correlation & Decision Configuration
+routing:
+  available_modes:
+    - "Classical CV"
+    - "YOLO11"
+    - "PatchCore"
+    - "Hybrid"
+  default_mode: "Hybrid"
+  selected_yolo_artifact_dir: "artifacts/yolo11n_bare_pcb"
+  patchcore_artifact_dir: "artifacts/patchcore_bare_pcb"
+  selected_models_manifest: "artifacts/selected_models.json"
+
+hybrid_correlation:
+  # Minimum IoU between Classical CV bbox and YOLO11 bbox to merge as one physical defect
+  match_iou_threshold: 0.25
+  # Also match if center of smaller box lies inside larger box and IoU >= 0.05
+  allow_center_containment_match: true
+  # Minimum PatchCore normalized heatmap ratio (local_max / image_threshold) to consider local corroboration
+  patchcore_corroboration_ratio: 0.85
+
+decision_rules:
+  # Confidence below this on a sole uncorroborated YOLO detection triggers REVIEW instead of auto-FAIL
+  yolo_high_confidence_threshold: 0.45
+  yolo_min_confidence_threshold: 0.25
+  # PatchCore anomaly score multiplier: >= 1.15 * threshold with no YOLO/CV box -> REVIEW (novel anomaly)
+  patchcore_review_multiplier: 1.00
+  patchcore_strong_anomaly_multiplier: 1.25
+  # Registration limits inherited from Phase 1 when reference image is supplied
+  min_registration_inlier_ratio: 0.40
+  max_alignment_error_px: 25.0

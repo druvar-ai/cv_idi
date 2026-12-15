@@ -10,7 +10,7 @@ from app.ui.components import render_metric_card, get_status_badge_html
 def render_dashboard(history: HistoryManager) -> None:
     """Render high-level production metrics and recent inspection logs."""
     st.markdown('<div class="main-header">AOI Executive Production Dashboard</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-header">Automated Optical Inspection System — Phase 1 Classical Machine Vision Telemetry</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Automated Optical Inspection System — Phase 2 Multi-Model (Classical CV + YOLO11 + PatchCore) Telemetry</div>', unsafe_allow_html=True)
 
     stats = history.get_summary_stats()
 
@@ -55,6 +55,7 @@ def render_dashboard(history: HistoryManager) -> None:
                 "Inspection ID": r["inspection_id"],
                 "Timestamp (UTC)": r["timestamp"][:19].replace("T", " "),
                 "Domain": r["inspection_type"],
+                "Mode": r.get("inspection_mode", "Classical CV"),
                 "Result": r["decision"],
                 "Defect Count": r["total_defect_count"],
                 "Processing Time": f"{r['processing_time_ms']:.1f} ms",

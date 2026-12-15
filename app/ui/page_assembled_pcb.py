@@ -11,6 +11,7 @@ from app.acquisition.loader import ImageLoader
 from app.config import get_config
 from app.inspection.assembled_pcb.pipeline import PCBAInspectionPipeline
 from app.inspection.decision_engine import UnifiedDecisionEngine
+from app.models.pcba_extensions import get_pcba_extension_feasibility
 from app.reporting.json_reporter import JSONReporter
 from app.reporting.csv_reporter import CSVReporter
 from app.reporting.pdf_reporter import PDFReporter
@@ -26,6 +27,12 @@ def render_pcba_page(history: HistoryManager) -> None:
     cfg = get_config()
     pipeline = PCBAInspectionPipeline(config=cfg.pcba)
     engine = UnifiedDecisionEngine(config=cfg.decision_engine)
+
+    # PCBA Deep Learning Extension Status (honest disclosure: only expose trained/valid models)
+    with st.expander("PCBA Model Status & Deep Learning Extension Audit", expanded=False):
+        st.selectbox("Active PCBA Inspection Engine:", ["Classical CV (Homography + NCC + Moments)"], disabled=True)
+        for ext in get_pcba_extension_feasibility():
+            st.info(f"**{ext.extension_name}** — Deferred ({ext.reason})")
 
     # Input Mode Selection
     mode = st.radio("Acquisition Source:", ["Curated PCBA Industrial Benchmark", "Upload Custom PCBA Boards"], horizontal=True)

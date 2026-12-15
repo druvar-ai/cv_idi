@@ -73,7 +73,7 @@ class PDFReporter:
 
         # Header Title
         story.append(Paragraph("AUTOMATED OPTICAL INSPECTION REPORT", title_style))
-        story.append(Paragraph("Intelligent PCB Defect Inspection System | Phase 1 Classical Computer Vision", subtitle_style))
+        story.append(Paragraph(f"Intelligent PCB Defect Inspection System | Mode: {verdict.inspection_mode} ({verdict.execution_device})", subtitle_style))
         story.append(Spacer(1, 10))
         story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#0284c7"), spaceAfter=12))
 
@@ -101,6 +101,11 @@ class PDFReporter:
              Paragraph("<b>Processing Latency:</b>", body_style), Paragraph(f"{verdict.processing_time_ms:.1f} ms", body_style)],
             [Paragraph("<b>Decision Reason:</b>", body_style), Paragraph(verdict.decision_reason, body_style),
              Paragraph("<b>Total Defects / Anomalies:</b>", body_style), Paragraph(str(verdict.total_defect_count), body_style)],
+            [Paragraph("<b>Inspection Mode:</b>", body_style), Paragraph(verdict.inspection_mode, body_style),
+             Paragraph("<b>PatchCore Score:</b>", body_style), Paragraph(
+                 f"{verdict.anomaly_score:.4f} (thr={verdict.anomaly_threshold:.4f})" if verdict.anomaly_score is not None else "N/A",
+                 body_style
+             )],
         ]
         meta_table = Table(meta_data, colWidths=[110, 160, 130, 140])
         meta_table.setStyle(TableStyle([
@@ -144,14 +149,14 @@ class PDFReporter:
         if verdict.defects:
             story.append(Paragraph(f"Itemized Defect Register (Showing {min(12, len(verdict.defects))} of {len(verdict.defects)})", heading2_style))
             story.append(Spacer(1, 6))
-            det_rows = [["ID", "Category", "Severity", "Bounding Box [x1,y1,x2,y2]", "Area (px)", "Conf"]]
+            det_rows = [["ID", "Category", "Severity", "Bounding Box [x1,y1,x2,y2]", "Source(s)", "Conf"]]
             for d in verdict.defects[:12]:
                 det_rows.append([
                     str(d.id),
                     d.category,
                     d.severity,
                     str(list(d.bounding_box)),
-                    f"{d.area:.0f}",
+                    ", ".join(d.source_models),
                     f"{d.confidence:.2f}"
                 ])
             det_table = Table(det_rows, colWidths=[30, 95, 75, 190, 80, 70])

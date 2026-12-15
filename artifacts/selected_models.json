@@ -1,0 +1,360 @@
+{
+  "selected_yolo_model": "yolo11n_bare_pcb",
+  "yolo_artifact_dir": "artifacts/yolo11n_bare_pcb",
+  "selection_reason": "Validation mAP@0.5 is within 0.0086 of yolo11s_bare_pcb (0.9116 vs 0.9202), while providing lower latency (8.17ms vs 8.37ms) and smaller footprint (5.25MB vs 18.29MB).",
+  "val_comparisons": [
+    {
+      "artifact_dir": "artifacts/yolo11n_bare_pcb",
+      "model_name": "yolo11n_bare_pcb",
+      "architecture": "yolo11n",
+      "split": "val",
+      "num_images": 200,
+      "device": "cuda:0",
+      "model_size_mb": 5.25,
+      "peak_infer_vram_mb": 55.8,
+      "latency": {
+        "mean_ms": 8.66,
+        "median_ms": 8.17,
+        "p95_ms": 11.59,
+        "fps_mean": 115.5,
+        "fps_median": 122.4
+      },
+      "ultralytics_map": {
+        "ultralytics_precision": 0.8825,
+        "ultralytics_recall": 0.8667,
+        "map50": 0.9116,
+        "map50_95": 0.6902,
+        "per_class_ap50": {
+          "open": 0.8712,
+          "short": 0.8245,
+          "mouse_bite": 0.9045,
+          "spur": 0.9018,
+          "pin_hole": 0.9822,
+          "spurious_copper": 0.9855
+        }
+      },
+      "detection_metrics": {
+        "iou_threshold": 0.33,
+        "localization_agnostic": {
+          "tp": 1111,
+          "fp": 193,
+          "fn": 74,
+          "precision": 0.852,
+          "recall": 0.9376,
+          "f1": 0.8927
+        },
+        "class_aware": {
+          "tp": 1075,
+          "fp": 229,
+          "fn": 110,
+          "precision": 0.8244,
+          "recall": 0.9072,
+          "f1": 0.8638
+        },
+        "mean_matched_iou": 0.8569,
+        "per_class": {
+          "open": {
+            "gt": 224,
+            "pred": 261,
+            "tp": 187,
+            "precision": 0.7165,
+            "recall": 0.8348,
+            "f1": 0.7711
+          },
+          "short": {
+            "gt": 176,
+            "pred": 181,
+            "tp": 153,
+            "precision": 0.8453,
+            "recall": 0.8693,
+            "f1": 0.8571
+          },
+          "mouse_bite": {
+            "gt": 222,
+            "pred": 265,
+            "tp": 204,
+            "precision": 0.7698,
+            "recall": 0.9189,
+            "f1": 0.8378
+          },
+          "spur": {
+            "gt": 179,
+            "pred": 178,
+            "tp": 157,
+            "precision": 0.882,
+            "recall": 0.8771,
+            "f1": 0.8796
+          },
+          "pin_hole": {
+            "gt": 215,
+            "pred": 230,
+            "tp": 208,
+            "precision": 0.9043,
+            "recall": 0.9674,
+            "f1": 0.9348
+          },
+          "spurious_copper": {
+            "gt": 169,
+            "pred": 189,
+            "tp": 166,
+            "precision": 0.8783,
+            "recall": 0.9822,
+            "f1": 0.9274
+          }
+        },
+        "confusion_matrix_labels": [
+          "open",
+          "short",
+          "mouse_bite",
+          "spur",
+          "pin_hole",
+          "spurious_copper",
+          "background_or_missed"
+        ],
+        "confusion_matrix": [
+          [
+            187,
+            0,
+            16,
+            0,
+            0,
+            6,
+            15
+          ],
+          [
+            1,
+            153,
+            0,
+            2,
+            0,
+            0,
+            20
+          ],
+          [
+            2,
+            0,
+            204,
+            0,
+            1,
+            2,
+            13
+          ],
+          [
+            0,
+            2,
+            2,
+            157,
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            208,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            166,
+            3
+          ],
+          [
+            71,
+            26,
+            41,
+            19,
+            21,
+            15,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "artifact_dir": "artifacts/yolo11s_bare_pcb",
+      "model_name": "yolo11s_bare_pcb",
+      "architecture": "yolo11s",
+      "split": "val",
+      "num_images": 200,
+      "device": "cuda:0",
+      "model_size_mb": 18.29,
+      "peak_infer_vram_mb": 110.6,
+      "latency": {
+        "mean_ms": 9.8,
+        "median_ms": 8.37,
+        "p95_ms": 21.31,
+        "fps_mean": 102.0,
+        "fps_median": 119.4
+      },
+      "ultralytics_map": {
+        "ultralytics_precision": 0.905,
+        "ultralytics_recall": 0.8615,
+        "map50": 0.9202,
+        "map50_95": 0.7119,
+        "per_class_ap50": {
+          "open": 0.887,
+          "short": 0.8621,
+          "mouse_bite": 0.8966,
+          "spur": 0.9332,
+          "pin_hole": 0.9784,
+          "spurious_copper": 0.9642
+        }
+      },
+      "detection_metrics": {
+        "iou_threshold": 0.33,
+        "localization_agnostic": {
+          "tp": 1125,
+          "fp": 262,
+          "fn": 60,
+          "precision": 0.8111,
+          "recall": 0.9494,
+          "f1": 0.8748
+        },
+        "class_aware": {
+          "tp": 1087,
+          "fp": 300,
+          "fn": 98,
+          "precision": 0.7837,
+          "recall": 0.9173,
+          "f1": 0.8453
+        },
+        "mean_matched_iou": 0.8627,
+        "per_class": {
+          "open": {
+            "gt": 224,
+            "pred": 276,
+            "tp": 198,
+            "precision": 0.7174,
+            "recall": 0.8839,
+            "f1": 0.792
+          },
+          "short": {
+            "gt": 176,
+            "pred": 208,
+            "tp": 149,
+            "precision": 0.7163,
+            "recall": 0.8466,
+            "f1": 0.776
+          },
+          "mouse_bite": {
+            "gt": 222,
+            "pred": 276,
+            "tp": 200,
+            "precision": 0.7246,
+            "recall": 0.9009,
+            "f1": 0.8032
+          },
+          "spur": {
+            "gt": 179,
+            "pred": 214,
+            "tp": 165,
+            "precision": 0.771,
+            "recall": 0.9218,
+            "f1": 0.8397
+          },
+          "pin_hole": {
+            "gt": 215,
+            "pred": 236,
+            "tp": 211,
+            "precision": 0.8941,
+            "recall": 0.9814,
+            "f1": 0.9357
+          },
+          "spurious_copper": {
+            "gt": 169,
+            "pred": 177,
+            "tp": 164,
+            "precision": 0.9266,
+            "recall": 0.9704,
+            "f1": 0.948
+          }
+        },
+        "confusion_matrix_labels": [
+          "open",
+          "short",
+          "mouse_bite",
+          "spur",
+          "pin_hole",
+          "spurious_copper",
+          "background_or_missed"
+        ],
+        "confusion_matrix": [
+          [
+            198,
+            0,
+            3,
+            0,
+            0,
+            5,
+            18
+          ],
+          [
+            5,
+            149,
+            0,
+            5,
+            0,
+            0,
+            17
+          ],
+          [
+            5,
+            0,
+            200,
+            2,
+            3,
+            2,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            165,
+            0,
+            2,
+            12
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            211,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2,
+            0,
+            0,
+            164,
+            2
+          ],
+          [
+            67,
+            59,
+            68,
+            42,
+            22,
+            4,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "patchcore_model": "patchcore_bare_pcb",
+  "patchcore_artifact_dir": "artifacts/patchcore_bare_pcb",
+  "patchcore_threshold": 0.397429
+}

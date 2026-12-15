@@ -53,11 +53,22 @@ class HistoryManager:
                 "centroid": list(d.centroid),
                 "area": float(d.area),
                 "confidence": float(d.confidence),
+                "source_models": list(d.source_models),
+                "evidence": d.evidence,
                 "rule_applied": d.rule_applied,
                 "details": d.details,
             }
             for d in verdict.defects
         ]
+
+        algo_payload = dict(verdict.algorithm_info or {})
+        algo_payload.setdefault("inspection_mode", verdict.inspection_mode)
+        algo_payload.setdefault("execution_device", verdict.execution_device)
+        if verdict.anomaly_score is not None:
+            algo_payload["anomaly_score"] = verdict.anomaly_score
+            algo_payload["anomaly_threshold"] = verdict.anomaly_threshold
+        if verdict.model_info:
+            algo_payload["model_info"] = verdict.model_info
 
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
@@ -78,7 +89,7 @@ class HistoryManager:
                 json.dumps(defects_list),
                 verdict.processing_time_ms,
                 json.dumps(verdict.quality_metrics),
-                json.dumps(verdict.algorithm_info),
+                json.dumps(algo_payload),
             ))
             conn.commit()
 
@@ -142,6 +153,7 @@ class HistoryManager:
             cursor = conn.cursor()
             cursor.execute(query, params)
             for row in cursor.fetchall():
+                algo = json.loads(row[10]) if row[10] else {}
                 results.append({
                     "inspection_id": row[0],
                     "timestamp": row[1],
@@ -153,6 +165,8 @@ class HistoryManager:
                     "defects": json.loads(row[7]) if row[7] else [],
                     "processing_time_ms": row[8],
                     "quality_metrics": json.loads(row[9]) if row[9] else {},
-                    "algorithm_info": json.loads(row[10]) if row[10] else {},
+                    "algorithm_info": algo,
+                    "inspection_mode": algo.get("inspection_mode", "Classical CV"),
+                    "execution_device": algo.get("execution_device", "CPU"),
                 })
         return results

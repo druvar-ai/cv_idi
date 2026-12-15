@@ -1,0 +1,122 @@
+{
+  "model_name": "yolo11s_bare_pcb",
+  "architecture": "yolo11s",
+  "version": "2.0.0",
+  "training_dataset": "DeepPCB (group-disjoint train split, 775 pairs)",
+  "dataset_split_hash": "e68d476efa20527c2fbe32271a00789a861401108039f9dd5fe1259acff3c5ca",
+  "training_config": {
+    "seed": 42,
+    "deterministic": true,
+    "epochs": 50,
+    "patience": 12,
+    "batch": 16,
+    "workers": 2,
+    "cache": "ram",
+    "optimizer": "AdamW",
+    "lr0": 0.0015,
+    "lrf": 0.01,
+    "cos_lr": true,
+    "warmup_epochs": 3,
+    "weight_decay": 0.0005,
+    "amp": true,
+    "hsv_h": 0.0,
+    "hsv_s": 0.0,
+    "hsv_v": 0.1,
+    "degrees": 0.0,
+    "translate": 0.05,
+    "scale": 0.1,
+    "fliplr": 0.5,
+    "flipud": 0.5,
+    "mosaic": 0.0,
+    "mixup": 0.0
+  },
+  "checkpoint_file": "best.pt",
+  "checkpoint_sha256": "5837c32221c4aa12989aa8f97ec5efd432e88160f9dc5bc647bab1cf31415df6",
+  "onnx_file": "best.onnx",
+  "onnx_sha256": "e055335916cfb19e1838686a470a0de4ab8dbf19a9ce189c15357e095e5b4bc3",
+  "class_mapping": {
+    "yolo_names": [
+      "open",
+      "short",
+      "mouse_bite",
+      "spur",
+      "pin_hole",
+      "spurious_copper"
+    ],
+    "raw_deeppcb_to_yolo": {
+      "1": {
+        "yolo_id": 0,
+        "name": "open"
+      },
+      "2": {
+        "yolo_id": 1,
+        "name": "short"
+      },
+      "3": {
+        "yolo_id": 2,
+        "name": "mouse_bite"
+      },
+      "4": {
+        "yolo_id": 3,
+        "name": "spur"
+      },
+      "6": {
+        "yolo_id": 4,
+        "name": "pin_hole"
+      },
+      "5": {
+        "yolo_id": 5,
+        "name": "spurious_copper"
+      }
+    }
+  },
+  "thresholds": {
+    "conf_threshold": 0.45,
+    "iou_threshold": 0.45
+  },
+  "metrics": {
+    "val_precision": 0.905,
+    "val_recall": 0.8615,
+    "val_map50": 0.9202,
+    "val_map50_95": 0.7119,
+    "val_per_class_ap50": {
+      "open": 0.887,
+      "short": 0.8621,
+      "mouse_bite": 0.8966,
+      "spur": 0.9332,
+      "pin_hole": 0.9784,
+      "spurious_copper": 0.9642
+    },
+    "training_log_summary": {
+      "epoch": 29.0,
+      "time": 297.579,
+      "train/box_loss": 0.76508,
+      "train/cls_loss": 0.34993,
+      "train/dfl_loss": 0.90842,
+      "metrics/precision(B)": 0.89765,
+      "metrics/recall(B)": 0.86765,
+      "metrics/mAP50(B)": 0.90795,
+      "metrics/mAP50-95(B)": 0.68913,
+      "val/box_loss": 0.8582,
+      "val/cls_loss": 0.57726,
+      "val/dfl_loss": 0.98987,
+      "lr/pg0": 0.000618369,
+      "lr/pg1": 0.000618369,
+      "lr/pg2": 0.000618369
+    }
+  },
+  "hardware": {
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_total_mb": 8585.2,
+    "torch_version": "2.15.0+cu132",
+    "peak_train_vram_mb": 3954.0
+  },
+  "training_duration_sec": 315.81,
+  "created_at": "2026-12-15T15:27:57.435983+00:00",
+  "license_info": {
+    "implementation_package": "ultralytics (AGPL-3.0)",
+    "pretrained_weights": "runs/pretrained/yolo11s.pt (Ultralytics AGPL-3.0)",
+    "dataset": "DeepPCB (MIT License, research attribution)"
+  }
+}

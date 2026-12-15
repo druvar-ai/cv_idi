@@ -1,0 +1,34 @@
+# PatchCore Normal-Only Bare PCB Anomaly Detection Configuration
+model:
+  name: "patchcore_bare_pcb"
+  backbone: "wide_resnet50_2"
+  pretrained_weights: "IMAGENET1K_V1"
+  layers: ["layer2", "layer1"]
+  artifact_dir: "artifacts/patchcore_bare_pcb"
+
+preprocessing:
+  input_size: [320, 320]       # 40x40 = 1600 spatial patches at layer2 (stride 8) + layer1 fine edges
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+
+feature_aggregation:
+  neighborhood_kernel_size: 3  # Local 3x3 average pooling per PatchCore
+  target_embed_dim: 768        # Exact layer2 (512) + layer1 (256) uncompressed features
+  l2_normalize: true
+
+coreset:
+  seed: 42
+  projection_dim: 128          # Random projection dim for fast k-center greedy distance search
+  default_ratio: 0.025         # ~30,920 coreset patches across 773 boards
+  candidate_ratios: [0.025, 0.015, 0.010]  # Benchmarked on val before final selection
+  max_train_samples: null      # Use all 773 unique normal templates in train split
+  storage_dtype: "float16"     # Half-precision storage, cast to float32 at inference
+
+scoring:
+  n_neighbors: 9               # PatchCore neighborhood reweighting k
+  heatmap_sigma: 4.0           # Gaussian smoothing on upsampled anomaly map
+  top_k_percent: 0.01          # Optional auxiliary summary metric
+  default_image_threshold: 0.50
+
+dataset:
+  manifest_path: "artifacts/manifests/deeppcb_split_manifest.json"

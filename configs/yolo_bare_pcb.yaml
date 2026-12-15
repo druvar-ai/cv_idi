@@ -1,0 +1,53 @@
+# YOLO11 Bare PCB Supervised Defect Detection Configuration
+model:
+  candidates:
+    - name: "yolo11n"
+      pretrained_weights: "runs/pretrained/yolo11n.pt"
+      artifact_dir: "artifacts/yolo11n_bare_pcb"
+    - name: "yolo11s"
+      pretrained_weights: "runs/pretrained/yolo11s.pt"
+      artifact_dir: "artifacts/yolo11s_bare_pcb"
+
+dataset:
+  data_yaml: "datasets/yolo_bare_pcb/data.yaml"
+  manifest_path: "artifacts/manifests/deeppcb_split_manifest.json"
+  imgsz: 640
+  classes:
+    0: "open"
+    1: "short"
+    2: "mouse_bite"
+    3: "spur"
+    4: "pin_hole"
+    5: "spurious_copper"
+
+training:
+  seed: 42
+  deterministic: true
+  epochs: 50
+  patience: 12
+  batch: 16
+  workers: 2
+  cache: "ram"
+  optimizer: "AdamW"
+  lr0: 0.0015
+  lrf: 0.01
+  cos_lr: true
+  warmup_epochs: 3
+  weight_decay: 0.0005
+  amp: true
+  # PCB-appropriate augmentations (grayscale/binarized 640x640 crops)
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.10
+  degrees: 0.0
+  translate: 0.05
+  scale: 0.10
+  fliplr: 0.5
+  flipud: 0.5
+  mosaic: 0.0
+  mixup: 0.0
+
+inference:
+  conf_threshold: 0.45
+  iou_threshold: 0.45
+  max_det: 100

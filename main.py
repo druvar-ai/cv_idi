@@ -32,9 +32,8 @@ def main() -> None:
     apply_industrial_theme()
 
     # Sidebar Navigation
-    st.sidebar.image("https://img.icons8.com/fluency/96/integrated-circuit.png", width=64)
-    st.sidebar.title("PCB Inspection AOI")
-    st.sidebar.caption("Classical Computer Vision — Phase 1")
+    st.sidebar.markdown("## 🔍 PCB Inspection AOI")
+    st.sidebar.caption("Classical & Intelligent CV — Phase 2")
     st.sidebar.markdown("---")
 
     page = st.sidebar.radio(
@@ -54,8 +53,8 @@ def main() -> None:
         **Project Identity**  
         • **System:** Industrial AOI System  
         • **Course:** ACSC502 Computer Vision  
-        • **Semester:** 5th Semester  
-        • **Techniques:** Classical CV (OpenCV)  
+        • **Phase:** Phase 2 (Hybrid Classical + DL)  
+        • **Models:** OpenCV, YOLO11, PatchCore  
         • **Status:** Operational  
     """)
 

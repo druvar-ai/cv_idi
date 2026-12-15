@@ -68,6 +68,7 @@ class CSVReporter:
             "centroid_x", "centroid_y",
             "area_px",
             "confidence",
+            "source_models",
             "rule_applied",
             "details"
         ]
@@ -89,6 +90,7 @@ class CSVReporter:
                     "centroid_y": round(d.centroid[1], 2),
                     "area_px": round(d.area, 1),
                     "confidence": round(d.confidence, 3),
+                    "source_models": "|".join(d.source_models),
                     "rule_applied": d.rule_applied,
                     "details": d.details
                 })

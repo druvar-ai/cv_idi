@@ -1,0 +1,13 @@
+# Phase 2 Intelligent Computer Vision Dependencies (extends requirements.txt)
+# Recommended environment: Python 3.12 (WSL2 Ubuntu + CUDA GPU)
+-r requirements.txt
+
+# Deep Learning & Computer Vision Models
+torch>=2.6.0
+torchvision>=0.21.0
+ultralytics>=8.3.0        # AGPL-3.0 (used for YOLO11 training & inference)
+
+# Anomaly Detection, Metrics & ONNX Runtime
+scikit-learn>=1.5.0
+onnx>=1.16.0
+onnxruntime>=1.19.0

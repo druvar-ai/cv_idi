@@ -1,0 +1,25 @@
+THIRD-PARTY LICENSES AND ATTRIBUTIONS
+======================================
+
+This repository integrates Phase 1 Classical Computer Vision components and
+Phase 2 Intelligent Computer Vision components. When distributed or deployed
+with Ultralytics YOLO11 (`ultralytics`), the combined Phase 2 software is
+subject to the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+1. Ultralytics YOLO11 (`ultralytics`, pretrained `yolo11n.pt` / `yolo11s.pt`)
+   - License: AGPL-3.0 (https://github.com/ultralytics/ultralytics/blob/main/LICENSE)
+   - Scope: YOLO11 training, validation, ONNX export, and `.pt` inference.
+   - Note: Exported `.onnx` artifacts can also be executed via `onnxruntime` (MIT).
+
+2. PyTorch (`torch`) & TorchVision (`torchvision`, WideResNet-50-2 ImageNet-1K)
+   - License: BSD-3-Clause / Apache-2.0 permissive components.
+
+3. DeepPCB Dataset (`https://github.com/tangsanli5201/DeepPCB`)
+   - License: MIT License, Copyright (c) 2018 tangsanli5201
+   - Citation: Tang, S., He, F., Huang, X., & Yang, J. (2019). Online PCB Defect
+     Detector on a New PCB Defect Dataset. arXiv:1902.06197.
+   - Upstream README research-use notice: "You can only use this dataset for
+     research purpose."
+
+4. Enics / NanoNets PCBA Dataset (`https://github.com/LalitPradhan/NanoNetsPCBChecker`)
+   - License: MIT License (upstream repository); educational/research benchmark.

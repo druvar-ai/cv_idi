@@ -42,6 +42,8 @@ def render_history_page(history: HistoryManager) -> None:
             "Inspection ID": r["inspection_id"],
             "Timestamp (UTC)": r["timestamp"][:19].replace("T", " "),
             "Domain": r["inspection_type"],
+            "Mode": r.get("inspection_mode", "Classical CV"),
+            "Device": r.get("execution_device", "CPU"),
             "Result": r["decision"],
             "Defect Count": r["total_defect_count"],
             "Latency": f"{r['processing_time_ms']:.1f} ms",

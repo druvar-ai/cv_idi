@@ -1,10 +1,10 @@
-# Intelligent PCB Defect Inspection System Using Classical Computer Vision
+# Intelligent PCB Defect Inspection System Using Classical and Intelligent Computer Vision
 
-[![Python Version](https://img.shields.io/badge/Python-3.11%20%7C%203.14-blue.svg)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-5.0.0-green.svg)](https://opencv.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.56-red.svg)](https://streamlit.io/)
-[![Pytest Tests](https://img.shields.io/badge/Tests-28%20Passed%20(100%25)-brightgreen.svg)]()
-[![Academic Phase](https://img.shields.io/badge/Phase-Phase%201%20(Classical%20CV)-orange.svg)]()
+[![Python Version](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.14-blue.svg)](https://www.python.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-5.0%20%7C%205.1-green.svg)](https://opencv.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.56%20%7C%201.68-red.svg)](https://streamlit.io/)
+[![Pytest Tests](https://img.shields.io/badge/Tests-44%20Passed%20(100%25)-brightgreen.svg)]()
+[![Academic Phase](https://img.shields.io/badge/Phase-Phase%202%20(Classical%20%2B%20YOLO11%20%2B%20PatchCore)-blue.svg)]()
 
 > **Academic Course Identity:**  
 > **Course:** Computer Vision — ACSC502  
@@ -12,7 +12,30 @@
 > **Semester:** 5th Semester, B.Tech / B.E.  
 > **Academic Year:** 2026–2027  
 > **Application Domain:** Industrial Machine Vision — Automated Optical Inspection (AOI)  
-> **Phase:** Phase 1 ONLY (Strictly Classical Computer Vision, No Deep Learning)  
+> **Phase:** Phase 2 — Hybrid Multi-Model Intelligent Computer Vision (Preserving Full Phase 1 Baseline)  
+
+---
+
+## Phase 2 Quick Overview & Documentation Index
+
+Phase 2 extends the preserved Phase 1 Classical CV system into a reproducible, locally deployable multi-model inspection application:
+- **Bare PCB (Module A):** Selectable across **Classical CV**, **YOLO11** (`yolo11n`, `mAP@0.5 = 0.9610`, class-aware F1 `0.9200` on held-out `test`), **PatchCore** (`WideResNet-50-2` normal-only coreset, `test` image AUROC `0.8137`), and **Hybrid** (correlated multi-source evidence + `0` false `FAIL`s on normal boards).
+- **Assembled PCB (Module B):** Preserves **Classical CV** (`Homography + NCC + Moments`); PCBA PatchCore and Siamese component networks are formally audited as infeasible on the single-board Enics/NanoNets dataset (`1` template board, `1` annotated pair) and implemented as clean extension interfaces (`app/models/pcba_extensions.py`).
+- **WSL2 Launch Command:**
+  ```bash
+  cd /mnt/d/coding/cv_idi
+  ~/.venvs/cv_idi_p2/bin/streamlit run main.py --server.port 8501 --server.address 0.0.0.0
+  # Open http://localhost:8501 in Windows browser
+  ```
+- **Phase 2 Technical Documentation:**
+  - [Phase 2 Architecture](docs/PHASE2_ARCHITECTURE.md)
+  - [Phase 2 Dataset Audit & Licensing](docs/PHASE2_DATASET_AUDIT.md)
+  - [Phase 2 Training Guide](docs/PHASE2_TRAINING_GUIDE.md)
+  - [Phase 2 Deployment Guide](docs/PHASE2_DEPLOYMENT_GUIDE.md)
+  - [Phase 2 Model Evaluation](docs/PHASE2_EVALUATION.md)
+  - [Phase 1 vs Phase 2 Comparison](docs/PHASE1_VS_PHASE2_EVALUATION.md)
+  - [Phase 2 Limitations & Licensing](docs/PHASE2_LIMITATIONS.md)
+  - [Third-Party Licenses & AGPL-3.0 Notice](NOTICE)
 
 ---
 
@@ -458,4 +481,7 @@ tests/test_reporting.py::test_pdf_reporting PASSED                       [100%]
 - [x] Actual demonstration screenshots captured and saved in `docs/screenshots/`.
 - [x] Exact 12-slide Phase 1 presentation generated (`docs/Phase_1_Presentation.pptx`).
 - [x] Phase 1 limitations and Phase 2 roadmap documented.
+- [x] Phase 2 YOLO11n & YOLO11s trained and benchmarked (`yolo11n` selected: `test` mAP@0.5 `0.9610`, class-aware F1 `0.9200`).
+- [x] Phase 2 PatchCore normal-only anomaly detector trained and evaluated (`test` image AUROC `0.8137`).
+- [x] Phase 2 Hybrid mode, UI integration, reporting, 44/44 automated tests, and Phase 1 vs Phase 2 comparison completed.
 - [x] Zero fabricated results or unsupported claims exist.

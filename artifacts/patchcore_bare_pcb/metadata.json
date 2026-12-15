@@ -1,0 +1,124 @@
+{
+  "model_name": "patchcore_bare_pcb",
+  "architecture": "PatchCore (wide_resnet50_2, layers=['layer2', 'layer1'])",
+  "version": "2.0.0",
+  "training_dataset": "DeepPCB normal-only templates (train split unique _temp.jpg)",
+  "dataset_split_hash": "e68d476efa20527c2fbe32271a00789a861401108039f9dd5fe1259acff3c5ca",
+  "training_config": {
+    "backbone": "wide_resnet50_2",
+    "layers": [
+      "layer2",
+      "layer1"
+    ],
+    "input_size": [
+      320,
+      320
+    ],
+    "neighborhood_kernel_size": 3,
+    "target_embed_dim": 768,
+    "l2_normalize": true,
+    "n_neighbors": 9,
+    "heatmap_sigma": 4.0,
+    "coreset_ratio": 0.01,
+    "projection_dim": 128,
+    "seed": 42,
+    "storage_dtype": "float16",
+    "normal_train_images": 773,
+    "raw_patches": 1236800,
+    "coreset_patches": 12368
+  },
+  "checkpoint_file": "patchcore_bank.pt",
+  "checkpoint_sha256": "2c459d8b35c4528892fb5253a6aa0d34e2834cf6fbaf6b41bcf941b23142cbf9",
+  "onnx_file": null,
+  "onnx_sha256": null,
+  "class_mapping": {
+    "0": "normal",
+    "1": "anomalous"
+  },
+  "thresholds": {
+    "image_threshold": 0.397429,
+    "calibration_split": "val (200 normal + 200 defective)"
+  },
+  "metrics": {
+    "selected_coreset_benchmark": {
+      "coreset_ratio": 0.01,
+      "total_normal_images": 773,
+      "total_raw_patches": 1236800,
+      "coreset_patches": 12368,
+      "feature_dim": 768,
+      "coreset_build_sec": 9.92,
+      "artifact_size_mb": 18.12,
+      "val_median_latency_ms": 33.59,
+      "threshold": 0.397429,
+      "val_f1": 0.8098,
+      "val_precision": 0.7328,
+      "val_recall": 0.905,
+      "val_fpr_normal": 0.33,
+      "val_image_auroc": 0.8589
+    },
+    "all_coreset_benchmarks": [
+      {
+        "coreset_ratio": 0.025,
+        "total_normal_images": 773,
+        "total_raw_patches": 1236800,
+        "coreset_patches": 30920,
+        "feature_dim": 768,
+        "coreset_build_sec": 21.68,
+        "artifact_size_mb": 45.29,
+        "val_median_latency_ms": 46.0,
+        "threshold": 0.37825,
+        "val_f1": 0.8068,
+        "val_precision": 0.7011,
+        "val_recall": 0.95,
+        "val_fpr_normal": 0.405,
+        "val_image_auroc": 0.8569
+      },
+      {
+        "coreset_ratio": 0.015,
+        "total_normal_images": 773,
+        "total_raw_patches": 1236800,
+        "coreset_patches": 18552,
+        "feature_dim": 768,
+        "coreset_build_sec": 13.79,
+        "artifact_size_mb": 27.18,
+        "val_median_latency_ms": 36.91,
+        "threshold": 0.390218,
+        "val_f1": 0.7911,
+        "val_precision": 0.712,
+        "val_recall": 0.89,
+        "val_fpr_normal": 0.36,
+        "val_image_auroc": 0.847
+      },
+      {
+        "coreset_ratio": 0.01,
+        "total_normal_images": 773,
+        "total_raw_patches": 1236800,
+        "coreset_patches": 12368,
+        "feature_dim": 768,
+        "coreset_build_sec": 9.92,
+        "artifact_size_mb": 18.12,
+        "val_median_latency_ms": 33.59,
+        "threshold": 0.397429,
+        "val_f1": 0.8098,
+        "val_precision": 0.7328,
+        "val_recall": 0.905,
+        "val_fpr_normal": 0.33,
+        "val_image_auroc": 0.8589
+      }
+    ],
+    "feature_extraction_sec": 22.77,
+    "note_pixel_metrics": "DeepPCB provides bounding boxes only (no pixel segmentation masks); pixel AUROC/AUPRO not directly computable."
+  },
+  "hardware": {
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_vram_mb": 982.8,
+    "torch_version": "2.15.0+cu132"
+  },
+  "training_duration_sec": 153.34,
+  "created_at": "2026-12-15T15:57:30.906280+00:00",
+  "license_info": {
+    "backbone": "torchvision WideResNet-50-2 (BSD-3-Clause, ImageNet-1K pretrained)",
+    "dataset": "DeepPCB (MIT License, research attribution)"
+  }
+}

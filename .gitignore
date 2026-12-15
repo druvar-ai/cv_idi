@@ -55,3 +55,16 @@ outputs/intermediate/*
 !outputs/intermediate/.gitkeep
 outputs/reports/*
 !outputs/reports/.gitkeep
+
+# Phase 2 Datasets, Training Runs & Local Caches (Reproducible via scripts/)
+datasets/deeppcb_full/
+datasets/yolo_bare_pcb/
+runs/
+*.pt
+*.onnx
+!artifacts/**/metadata.json
+artifacts/**/*.npz
+artifacts/**/*.pkl
+artifacts/**/*.npy
+artifacts/**/*.pt
+artifacts/**/*.onnx

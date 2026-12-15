@@ -1,0 +1,1849 @@
+{
+  "phase1_preserved_curated_25": {
+    "true_positives": 180,
+    "false_positives": 85,
+    "true_negatives": 25,
+    "false_negatives": 0,
+    "total_ground_truth": 180,
+    "total_predictions": 265,
+    "precision": 0.6792,
+    "recall": 1.0,
+    "f1_score": 0.809,
+    "detection_rate": 1.0,
+    "false_positive_rate": 0.3208,
+    "mean_iou": 0.7085,
+    "mean_latency_ms": 413.4,
+    "per_class_metrics": {
+      "open": {
+        "ground_truth": 28,
+        "predicted": 54,
+        "precision": 0.222,
+        "recall": 0.429
+      },
+      "short": {
+        "ground_truth": 20,
+        "predicted": 48,
+        "precision": 0.333,
+        "recall": 0.8
+      },
+      "mousebite": {
+        "ground_truth": 38,
+        "predicted": 10,
+        "precision": 0.1,
+        "recall": 0.026
+      },
+      "spur": {
+        "ground_truth": 30,
+        "predicted": 26,
+        "precision": 0.885,
+        "recall": 0.767
+      },
+      "copper": {
+        "ground_truth": 36,
+        "predicted": 50,
+        "precision": 0.72,
+        "recall": 1.0
+      },
+      "pin-hole": {
+        "ground_truth": 28,
+        "predicted": 77,
+        "precision": 0.325,
+        "recall": 0.893
+      }
+    }
+  },
+  "phase1_preserved_pcba": {
+    "true_positives": 9,
+    "false_positives": 5,
+    "true_negatives": 41,
+    "false_negatives": 5,
+    "total_ground_truth": 14,
+    "total_predictions": 14,
+    "precision": 0.6429,
+    "recall": 0.6429,
+    "f1_score": 0.6429,
+    "detection_rate": 0.6429,
+    "false_positive_rate": 0.1087,
+    "mean_iou": 0.88,
+    "mean_latency_ms": 4306.79,
+    "per_class_metrics": {
+      "missing": {
+        "detected": 3
+      },
+      "shifted": {
+        "detected": 5
+      },
+      "rotated": {
+        "detected": 6
+      }
+    }
+  },
+  "yolo11n_val": {
+    "model_name": "yolo11n_bare_pcb",
+    "architecture": "yolo11n",
+    "split": "val",
+    "num_images": 200,
+    "device": "cuda:0",
+    "model_size_mb": 5.25,
+    "peak_infer_vram_mb": 55.8,
+    "latency": {
+      "mean_ms": 9.65,
+      "median_ms": 9.22,
+      "p95_ms": 11.63,
+      "fps_mean": 103.6,
+      "fps_median": 108.5
+    },
+    "ultralytics_map": {
+      "ultralytics_precision": 0.8825,
+      "ultralytics_recall": 0.8667,
+      "map50": 0.9116,
+      "map50_95": 0.6902,
+      "per_class_ap50": {
+        "open": 0.8712,
+        "short": 0.8245,
+        "mouse_bite": 0.9045,
+        "spur": 0.9018,
+        "pin_hole": 0.9822,
+        "spurious_copper": 0.9855
+      }
+    },
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 1111,
+        "fp": 193,
+        "fn": 74,
+        "precision": 0.852,
+        "recall": 0.9376,
+        "f1": 0.8927
+      },
+      "class_aware": {
+        "tp": 1075,
+        "fp": 229,
+        "fn": 110,
+        "precision": 0.8244,
+        "recall": 0.9072,
+        "f1": 0.8638
+      },
+      "mean_matched_iou": 0.8569,
+      "per_class": {
+        "open": {
+          "gt": 224,
+          "pred": 261,
+          "tp": 187,
+          "precision": 0.7165,
+          "recall": 0.8348,
+          "f1": 0.7711
+        },
+        "short": {
+          "gt": 176,
+          "pred": 181,
+          "tp": 153,
+          "precision": 0.8453,
+          "recall": 0.8693,
+          "f1": 0.8571
+        },
+        "mouse_bite": {
+          "gt": 222,
+          "pred": 265,
+          "tp": 204,
+          "precision": 0.7698,
+          "recall": 0.9189,
+          "f1": 0.8378
+        },
+        "spur": {
+          "gt": 179,
+          "pred": 178,
+          "tp": 157,
+          "precision": 0.882,
+          "recall": 0.8771,
+          "f1": 0.8796
+        },
+        "pin_hole": {
+          "gt": 215,
+          "pred": 230,
+          "tp": 208,
+          "precision": 0.9043,
+          "recall": 0.9674,
+          "f1": 0.9348
+        },
+        "spurious_copper": {
+          "gt": 169,
+          "pred": 189,
+          "tp": 166,
+          "precision": 0.8783,
+          "recall": 0.9822,
+          "f1": 0.9274
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          187,
+          0,
+          16,
+          0,
+          0,
+          6,
+          15
+        ],
+        [
+          1,
+          153,
+          0,
+          2,
+          0,
+          0,
+          20
+        ],
+        [
+          2,
+          0,
+          204,
+          0,
+          1,
+          2,
+          13
+        ],
+        [
+          0,
+          2,
+          2,
+          157,
+          0,
+          0,
+          18
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          208,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          166,
+          3
+        ],
+        [
+          71,
+          26,
+          41,
+          19,
+          21,
+          15,
+          0
+        ]
+      ]
+    }
+  },
+  "yolo11s_val": {
+    "model_name": "yolo11s_bare_pcb",
+    "architecture": "yolo11s",
+    "split": "val",
+    "num_images": 200,
+    "device": "cuda:0",
+    "model_size_mb": 18.29,
+    "peak_infer_vram_mb": 110.6,
+    "latency": {
+      "mean_ms": 8.5,
+      "median_ms": 8.05,
+      "p95_ms": 11.5,
+      "fps_mean": 117.6,
+      "fps_median": 124.2
+    },
+    "ultralytics_map": {
+      "ultralytics_precision": 0.905,
+      "ultralytics_recall": 0.8615,
+      "map50": 0.9202,
+      "map50_95": 0.7119,
+      "per_class_ap50": {
+        "open": 0.887,
+        "short": 0.8621,
+        "mouse_bite": 0.8966,
+        "spur": 0.9332,
+        "pin_hole": 0.9784,
+        "spurious_copper": 0.9642
+      }
+    },
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 1125,
+        "fp": 262,
+        "fn": 60,
+        "precision": 0.8111,
+        "recall": 0.9494,
+        "f1": 0.8748
+      },
+      "class_aware": {
+        "tp": 1087,
+        "fp": 300,
+        "fn": 98,
+        "precision": 0.7837,
+        "recall": 0.9173,
+        "f1": 0.8453
+      },
+      "mean_matched_iou": 0.8627,
+      "per_class": {
+        "open": {
+          "gt": 224,
+          "pred": 276,
+          "tp": 198,
+          "precision": 0.7174,
+          "recall": 0.8839,
+          "f1": 0.792
+        },
+        "short": {
+          "gt": 176,
+          "pred": 208,
+          "tp": 149,
+          "precision": 0.7163,
+          "recall": 0.8466,
+          "f1": 0.776
+        },
+        "mouse_bite": {
+          "gt": 222,
+          "pred": 276,
+          "tp": 200,
+          "precision": 0.7246,
+          "recall": 0.9009,
+          "f1": 0.8032
+        },
+        "spur": {
+          "gt": 179,
+          "pred": 214,
+          "tp": 165,
+          "precision": 0.771,
+          "recall": 0.9218,
+          "f1": 0.8397
+        },
+        "pin_hole": {
+          "gt": 215,
+          "pred": 236,
+          "tp": 211,
+          "precision": 0.8941,
+          "recall": 0.9814,
+          "f1": 0.9357
+        },
+        "spurious_copper": {
+          "gt": 169,
+          "pred": 177,
+          "tp": 164,
+          "precision": 0.9266,
+          "recall": 0.9704,
+          "f1": 0.948
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          198,
+          0,
+          3,
+          0,
+          0,
+          5,
+          18
+        ],
+        [
+          5,
+          149,
+          0,
+          5,
+          0,
+          0,
+          17
+        ],
+        [
+          5,
+          0,
+          200,
+          2,
+          3,
+          2,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          165,
+          0,
+          2,
+          12
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          211,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          2,
+          0,
+          0,
+          164,
+          2
+        ],
+        [
+          67,
+          59,
+          68,
+          42,
+          22,
+          4,
+          0
+        ]
+      ]
+    }
+  },
+  "yolo_selected_test": {
+    "model_name": "yolo11n_bare_pcb",
+    "architecture": "yolo11n",
+    "split": "test",
+    "num_images": 500,
+    "device": "cuda:0",
+    "model_size_mb": 5.25,
+    "peak_infer_vram_mb": 151.7,
+    "latency": {
+      "mean_ms": 9.23,
+      "median_ms": 8.27,
+      "p95_ms": 20.87,
+      "fps_mean": 108.4,
+      "fps_median": 120.9
+    },
+    "ultralytics_map": {
+      "ultralytics_precision": 0.9424,
+      "ultralytics_recall": 0.9346,
+      "map50": 0.961,
+      "map50_95": 0.7478,
+      "per_class_ap50": {
+        "open": 0.967,
+        "short": 0.8976,
+        "mouse_bite": 0.9738,
+        "spur": 0.9673,
+        "pin_hole": 0.9857,
+        "spurious_copper": 0.9746
+      }
+    },
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 3023,
+        "fp": 315,
+        "fn": 117,
+        "precision": 0.9056,
+        "recall": 0.9627,
+        "f1": 0.9333
+      },
+      "class_aware": {
+        "tp": 2980,
+        "fp": 358,
+        "fn": 160,
+        "precision": 0.8928,
+        "recall": 0.949,
+        "f1": 0.92
+      },
+      "mean_matched_iou": 0.8649,
+      "per_class": {
+        "open": {
+          "gt": 659,
+          "pred": 678,
+          "tp": 619,
+          "precision": 0.913,
+          "recall": 0.9393,
+          "f1": 0.926
+        },
+        "short": {
+          "gt": 478,
+          "pred": 508,
+          "tp": 428,
+          "precision": 0.8425,
+          "recall": 0.8954,
+          "f1": 0.8682
+        },
+        "mouse_bite": {
+          "gt": 586,
+          "pred": 620,
+          "tp": 562,
+          "precision": 0.9065,
+          "recall": 0.959,
+          "f1": 0.932
+        },
+        "spur": {
+          "gt": 483,
+          "pred": 479,
+          "tp": 454,
+          "precision": 0.9478,
+          "recall": 0.94,
+          "f1": 0.9439
+        },
+        "pin_hole": {
+          "gt": 470,
+          "pred": 545,
+          "tp": 463,
+          "precision": 0.8495,
+          "recall": 0.9851,
+          "f1": 0.9123
+        },
+        "spurious_copper": {
+          "gt": 464,
+          "pred": 508,
+          "tp": 454,
+          "precision": 0.8937,
+          "recall": 0.9784,
+          "f1": 0.9342
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          619,
+          1,
+          15,
+          0,
+          0,
+          6,
+          18
+        ],
+        [
+          0,
+          428,
+          0,
+          0,
+          4,
+          1,
+          45
+        ],
+        [
+          1,
+          0,
+          562,
+          1,
+          3,
+          0,
+          19
+        ],
+        [
+          0,
+          0,
+          2,
+          454,
+          1,
+          2,
+          24
+        ],
+        [
+          0,
+          1,
+          2,
+          0,
+          463,
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          0,
+          2,
+          0,
+          454,
+          7
+        ],
+        [
+          58,
+          77,
+          39,
+          22,
+          74,
+          45,
+          0
+        ]
+      ]
+    }
+  },
+  "yolo_selected_test_unseen_groups": {
+    "model_name": "yolo11n_bare_pcb",
+    "architecture": "yolo11n",
+    "split": "test_unseen_groups",
+    "num_images": 332,
+    "device": "cuda:0",
+    "model_size_mb": 5.25,
+    "peak_infer_vram_mb": 55.8,
+    "latency": {
+      "mean_ms": 8.67,
+      "median_ms": 8.1,
+      "p95_ms": 9.45,
+      "fps_mean": 115.4,
+      "fps_median": 123.5
+    },
+    "ultralytics_map": {},
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 2035,
+        "fp": 192,
+        "fn": 60,
+        "precision": 0.9138,
+        "recall": 0.9714,
+        "f1": 0.9417
+      },
+      "class_aware": {
+        "tp": 2015,
+        "fp": 212,
+        "fn": 80,
+        "precision": 0.9048,
+        "recall": 0.9618,
+        "f1": 0.9324
+      },
+      "mean_matched_iou": 0.868,
+      "per_class": {
+        "open": {
+          "gt": 447,
+          "pred": 437,
+          "tp": 422,
+          "precision": 0.9657,
+          "recall": 0.9441,
+          "f1": 0.9548
+        },
+        "short": {
+          "gt": 318,
+          "pred": 348,
+          "tp": 282,
+          "precision": 0.8103,
+          "recall": 0.8868,
+          "f1": 0.8468
+        },
+        "mouse_bite": {
+          "gt": 376,
+          "pred": 397,
+          "tp": 370,
+          "precision": 0.932,
+          "recall": 0.984,
+          "f1": 0.9573
+        },
+        "spur": {
+          "gt": 313,
+          "pred": 313,
+          "tp": 303,
+          "precision": 0.9681,
+          "recall": 0.9681,
+          "f1": 0.9681
+        },
+        "pin_hole": {
+          "gt": 325,
+          "pred": 380,
+          "tp": 324,
+          "precision": 0.8526,
+          "recall": 0.9969,
+          "f1": 0.9191
+        },
+        "spurious_copper": {
+          "gt": 316,
+          "pred": 352,
+          "tp": 314,
+          "precision": 0.892,
+          "recall": 0.9937,
+          "f1": 0.9401
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          422,
+          0,
+          11,
+          0,
+          0,
+          2,
+          12
+        ],
+        [
+          0,
+          282,
+          0,
+          0,
+          3,
+          1,
+          32
+        ],
+        [
+          0,
+          0,
+          370,
+          0,
+          1,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          303,
+          0,
+          1,
+          9
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          324,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          314,
+          2
+        ],
+        [
+          15,
+          66,
+          15,
+          10,
+          52,
+          34,
+          0
+        ]
+      ]
+    }
+  },
+  "yolo_selected_curated_holdout": {
+    "model_name": "yolo11n_bare_pcb",
+    "architecture": "yolo11n",
+    "split": "curated_holdout",
+    "num_images": 25,
+    "device": "cuda:0",
+    "model_size_mb": 5.25,
+    "peak_infer_vram_mb": 66.2,
+    "latency": {
+      "mean_ms": 11.68,
+      "median_ms": 10.62,
+      "p95_ms": 14.86,
+      "fps_mean": 85.6,
+      "fps_median": 94.1
+    },
+    "ultralytics_map": {},
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 179,
+        "fp": 27,
+        "fn": 1,
+        "precision": 0.8689,
+        "recall": 0.9944,
+        "f1": 0.9275
+      },
+      "class_aware": {
+        "tp": 179,
+        "fp": 27,
+        "fn": 1,
+        "precision": 0.8689,
+        "recall": 0.9944,
+        "f1": 0.9275
+      },
+      "mean_matched_iou": 0.8844,
+      "per_class": {
+        "open": {
+          "gt": 28,
+          "pred": 28,
+          "tp": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "short": {
+          "gt": 20,
+          "pred": 24,
+          "tp": 20,
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "mouse_bite": {
+          "gt": 38,
+          "pred": 40,
+          "tp": 38,
+          "precision": 0.95,
+          "recall": 1.0,
+          "f1": 0.9744
+        },
+        "spur": {
+          "gt": 30,
+          "pred": 38,
+          "tp": 30,
+          "precision": 0.7895,
+          "recall": 1.0,
+          "f1": 0.8824
+        },
+        "pin_hole": {
+          "gt": 28,
+          "pred": 31,
+          "tp": 27,
+          "precision": 0.871,
+          "recall": 0.9643,
+          "f1": 0.9153
+        },
+        "spurious_copper": {
+          "gt": 36,
+          "pred": 45,
+          "tp": 36,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          28,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          38,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          27,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          8,
+          4,
+          9,
+          0
+        ]
+      ]
+    }
+  },
+  "classical_test": {
+    "model_name": "Phase1_Classical_CV",
+    "split": "test",
+    "num_images": 500,
+    "device": "CPU (OpenCV)",
+    "latency": {
+      "mean_ms": 236.8,
+      "median_ms": 209.34,
+      "p95_ms": 459.24,
+      "fps_mean": 4.2,
+      "fps_median": 4.8
+    },
+    "normal_pair_fpr_50_boards": 0.0,
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 2968,
+        "fp": 2112,
+        "fn": 172,
+        "precision": 0.5843,
+        "recall": 0.9452,
+        "f1": 0.7221
+      },
+      "class_aware": {
+        "tp": 1638,
+        "fp": 3442,
+        "fn": 1502,
+        "precision": 0.3224,
+        "recall": 0.5217,
+        "f1": 0.3985
+      },
+      "mean_matched_iou": 0.6786,
+      "per_class": {
+        "open": {
+          "gt": 659,
+          "pred": 915,
+          "tp": 185,
+          "precision": 0.2022,
+          "recall": 0.2807,
+          "f1": 0.2351
+        },
+        "short": {
+          "gt": 478,
+          "pred": 1378,
+          "tp": 268,
+          "precision": 0.1945,
+          "recall": 0.5607,
+          "f1": 0.2888
+        },
+        "mouse_bite": {
+          "gt": 586,
+          "pred": 245,
+          "tp": 21,
+          "precision": 0.0857,
+          "recall": 0.0358,
+          "f1": 0.0505
+        },
+        "spur": {
+          "gt": 483,
+          "pred": 553,
+          "tp": 308,
+          "precision": 0.557,
+          "recall": 0.6377,
+          "f1": 0.5946
+        },
+        "pin_hole": {
+          "gt": 470,
+          "pred": 1432,
+          "tp": 407,
+          "precision": 0.2842,
+          "recall": 0.866,
+          "f1": 0.428
+        },
+        "spurious_copper": {
+          "gt": 464,
+          "pred": 557,
+          "tp": 449,
+          "precision": 0.8061,
+          "recall": 0.9677,
+          "f1": 0.8795
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          185,
+          0,
+          190,
+          0,
+          230,
+          0,
+          54
+        ],
+        [
+          0,
+          268,
+          0,
+          164,
+          0,
+          23,
+          23
+        ],
+        [
+          46,
+          1,
+          21,
+          0,
+          465,
+          0,
+          53
+        ],
+        [
+          1,
+          139,
+          0,
+          308,
+          1,
+          22,
+          12
+        ],
+        [
+          36,
+          1,
+          2,
+          0,
+          407,
+          0,
+          24
+        ],
+        [
+          0,
+          5,
+          0,
+          4,
+          0,
+          449,
+          6
+        ],
+        [
+          647,
+          964,
+          32,
+          77,
+          329,
+          63,
+          0
+        ]
+      ]
+    }
+  },
+  "classical_test_unseen_groups": {
+    "model_name": "Phase1_Classical_CV",
+    "split": "test_unseen_groups",
+    "num_images": 332,
+    "device": "CPU (OpenCV)",
+    "latency": {
+      "mean_ms": 587.1,
+      "median_ms": 454.28,
+      "p95_ms": 1610.35,
+      "fps_mean": 1.7,
+      "fps_median": 2.2
+    },
+    "normal_pair_fpr_50_boards": 0.0,
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 2010,
+        "fp": 1815,
+        "fn": 85,
+        "precision": 0.5255,
+        "recall": 0.9594,
+        "f1": 0.6791
+      },
+      "class_aware": {
+        "tp": 1088,
+        "fp": 2737,
+        "fn": 1007,
+        "precision": 0.2844,
+        "recall": 0.5193,
+        "f1": 0.3676
+      },
+      "mean_matched_iou": 0.6759,
+      "per_class": {
+        "open": {
+          "gt": 447,
+          "pred": 655,
+          "tp": 100,
+          "precision": 0.1527,
+          "recall": 0.2237,
+          "f1": 0.1815
+        },
+        "short": {
+          "gt": 318,
+          "pred": 1101,
+          "tp": 157,
+          "precision": 0.1426,
+          "recall": 0.4937,
+          "f1": 0.2213
+        },
+        "mouse_bite": {
+          "gt": 376,
+          "pred": 185,
+          "tp": 8,
+          "precision": 0.0432,
+          "recall": 0.0213,
+          "f1": 0.0285
+        },
+        "spur": {
+          "gt": 313,
+          "pred": 424,
+          "tp": 217,
+          "precision": 0.5118,
+          "recall": 0.6933,
+          "f1": 0.5889
+        },
+        "pin_hole": {
+          "gt": 325,
+          "pred": 1074,
+          "tp": 290,
+          "precision": 0.27,
+          "recall": 0.8923,
+          "f1": 0.4146
+        },
+        "spurious_copper": {
+          "gt": 316,
+          "pred": 386,
+          "tp": 316,
+          "precision": 0.8187,
+          "recall": 1.0,
+          "f1": 0.9003
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          100,
+          0,
+          148,
+          0,
+          168,
+          0,
+          31
+        ],
+        [
+          0,
+          157,
+          0,
+          131,
+          0,
+          9,
+          21
+        ],
+        [
+          22,
+          1,
+          8,
+          0,
+          328,
+          0,
+          17
+        ],
+        [
+          0,
+          73,
+          0,
+          217,
+          1,
+          18,
+          4
+        ],
+        [
+          21,
+          0,
+          2,
+          0,
+          290,
+          0,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          316,
+          0
+        ],
+        [
+          512,
+          870,
+          27,
+          76,
+          287,
+          43,
+          0
+        ]
+      ]
+    }
+  },
+  "classical_curated_holdout": {
+    "model_name": "Phase1_Classical_CV",
+    "split": "curated_holdout",
+    "num_images": 25,
+    "device": "CPU (OpenCV)",
+    "latency": {
+      "mean_ms": 197.5,
+      "median_ms": 173.16,
+      "p95_ms": 344.75,
+      "fps_mean": 5.1,
+      "fps_median": 5.8
+    },
+    "normal_pair_fpr_50_boards": 0.0,
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 180,
+        "fp": 85,
+        "fn": 0,
+        "precision": 0.6792,
+        "recall": 1.0,
+        "f1": 0.809
+      },
+      "class_aware": {
+        "tp": 113,
+        "fp": 152,
+        "fn": 67,
+        "precision": 0.4264,
+        "recall": 0.6278,
+        "f1": 0.5079
+      },
+      "mean_matched_iou": 0.7099,
+      "per_class": {
+        "open": {
+          "gt": 28,
+          "pred": 54,
+          "tp": 12,
+          "precision": 0.2222,
+          "recall": 0.4286,
+          "f1": 0.2927
+        },
+        "short": {
+          "gt": 20,
+          "pred": 48,
+          "tp": 16,
+          "precision": 0.3333,
+          "recall": 0.8,
+          "f1": 0.4706
+        },
+        "mouse_bite": {
+          "gt": 38,
+          "pred": 10,
+          "tp": 1,
+          "precision": 0.1,
+          "recall": 0.0263,
+          "f1": 0.0417
+        },
+        "spur": {
+          "gt": 30,
+          "pred": 26,
+          "tp": 23,
+          "precision": 0.8846,
+          "recall": 0.7667,
+          "f1": 0.8214
+        },
+        "pin_hole": {
+          "gt": 28,
+          "pred": 77,
+          "tp": 25,
+          "precision": 0.3247,
+          "recall": 0.8929,
+          "f1": 0.4762
+        },
+        "spurious_copper": {
+          "gt": 36,
+          "pred": 50,
+          "tp": 36,
+          "precision": 0.72,
+          "recall": 1.0,
+          "f1": 0.8372
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          7,
+          0,
+          9,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          0,
+          2,
+          0,
+          2,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          36,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          23,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          25,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0
+        ],
+        [
+          38,
+          25,
+          2,
+          1,
+          7,
+          12,
+          0
+        ]
+      ]
+    }
+  },
+  "patchcore_val": {
+    "model_name": "patchcore_bare_pcb",
+    "split": "val",
+    "num_normal_images": 200,
+    "num_defective_images": 200,
+    "device": "cuda:0",
+    "threshold": 0.397429,
+    "image_auroc": 0.8589,
+    "precision_at_threshold": 0.7328,
+    "recall_at_threshold": 0.905,
+    "f1_at_threshold": 0.8098,
+    "normal_board_fpr": 0.33,
+    "localization_proxy": {
+      "peak_near_gt_box_rate": 0.79,
+      "mean_gt_to_bg_anomaly_ratio": 1.446,
+      "pixel_auroc": null,
+      "aupro": null,
+      "reason_no_pixel_metrics": "DeepPCB provides axis-aligned bounding boxes only (no pixel segmentation masks)."
+    },
+    "memory_bank_file_mb": 18.12,
+    "peak_infer_vram_mb": 586.8,
+    "latency": {
+      "mean_ms": 22.18,
+      "median_ms": 21.66,
+      "p95_ms": 24.56,
+      "fps_mean": 45.1,
+      "fps_median": 46.2
+    }
+  },
+  "patchcore_test": {
+    "model_name": "patchcore_bare_pcb",
+    "split": "test",
+    "num_normal_images": 500,
+    "num_defective_images": 500,
+    "device": "cuda:0",
+    "threshold": 0.397429,
+    "image_auroc": 0.8137,
+    "precision_at_threshold": 0.7461,
+    "recall_at_threshold": 0.664,
+    "f1_at_threshold": 0.7026,
+    "normal_board_fpr": 0.226,
+    "localization_proxy": {
+      "peak_near_gt_box_rate": 0.682,
+      "mean_gt_to_bg_anomaly_ratio": 1.277,
+      "pixel_auroc": null,
+      "aupro": null,
+      "reason_no_pixel_metrics": "DeepPCB provides axis-aligned bounding boxes only (no pixel segmentation masks)."
+    },
+    "memory_bank_file_mb": 18.12,
+    "peak_infer_vram_mb": 586.8,
+    "latency": {
+      "mean_ms": 21.8,
+      "median_ms": 21.45,
+      "p95_ms": 24.28,
+      "fps_mean": 45.9,
+      "fps_median": 46.6
+    }
+  },
+  "patchcore_test_unseen_groups": {
+    "model_name": "patchcore_bare_pcb",
+    "split": "test_unseen_groups",
+    "num_normal_images": 332,
+    "num_defective_images": 332,
+    "device": "cuda:0",
+    "threshold": 0.397429,
+    "image_auroc": 0.7848,
+    "precision_at_threshold": 0.7326,
+    "recall_at_threshold": 0.6355,
+    "f1_at_threshold": 0.6806,
+    "normal_board_fpr": 0.2319,
+    "localization_proxy": {
+      "peak_near_gt_box_rate": 0.6114,
+      "mean_gt_to_bg_anomaly_ratio": 1.241,
+      "pixel_auroc": null,
+      "aupro": null,
+      "reason_no_pixel_metrics": "DeepPCB provides axis-aligned bounding boxes only (no pixel segmentation masks)."
+    },
+    "memory_bank_file_mb": 18.12,
+    "peak_infer_vram_mb": 872.5,
+    "latency": {
+      "mean_ms": 21.78,
+      "median_ms": 21.2,
+      "p95_ms": 24.23,
+      "fps_mean": 45.9,
+      "fps_median": 47.2
+    }
+  },
+  "patchcore_curated_holdout": {
+    "model_name": "patchcore_bare_pcb",
+    "split": "curated_holdout",
+    "num_normal_images": 25,
+    "num_defective_images": 25,
+    "device": "cuda:0",
+    "threshold": 0.397429,
+    "image_auroc": 0.7656,
+    "precision_at_threshold": 0.6897,
+    "recall_at_threshold": 0.8,
+    "f1_at_threshold": 0.7407,
+    "normal_board_fpr": 0.36,
+    "localization_proxy": {
+      "peak_near_gt_box_rate": 0.56,
+      "mean_gt_to_bg_anomaly_ratio": 1.296,
+      "pixel_auroc": null,
+      "aupro": null,
+      "reason_no_pixel_metrics": "DeepPCB provides axis-aligned bounding boxes only (no pixel segmentation masks)."
+    },
+    "memory_bank_file_mb": 18.12,
+    "peak_infer_vram_mb": 872.5,
+    "latency": {
+      "mean_ms": 22.09,
+      "median_ms": 21.76,
+      "p95_ms": 24.44,
+      "fps_mean": 45.3,
+      "fps_median": 46.0
+    }
+  },
+  "hybrid_test": {
+    "mode": "Hybrid",
+    "split": "test",
+    "num_defective_boards": 500,
+    "defective_board_decisions": {
+      "PASS": 0,
+      "FAIL": 401,
+      "REVIEW": 99
+    },
+    "normal_50_board_decisions": {
+      "PASS": 12,
+      "FAIL": 0,
+      "REVIEW": 38
+    },
+    "corroborated_defects": 5165,
+    "total_unique_defects_reported": 5228,
+    "latency": {
+      "mean_ms": 304.96,
+      "median_ms": 278.28,
+      "p95_ms": 462.17,
+      "fps_mean": 3.3
+    },
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 3114,
+        "fp": 2114,
+        "fn": 26,
+        "precision": 0.5956,
+        "recall": 0.9917,
+        "f1": 0.7443
+      },
+      "class_aware": {
+        "tp": 3025,
+        "fp": 2203,
+        "fn": 115,
+        "precision": 0.5786,
+        "recall": 0.9634,
+        "f1": 0.723
+      },
+      "mean_matched_iou": 0.8587,
+      "per_class": {
+        "open": {
+          "gt": 659,
+          "pred": 1259,
+          "tp": 624,
+          "precision": 0.4956,
+          "recall": 0.9469,
+          "f1": 0.6507
+        },
+        "short": {
+          "gt": 478,
+          "pred": 1388,
+          "tp": 452,
+          "precision": 0.3256,
+          "recall": 0.9456,
+          "f1": 0.4845
+        },
+        "mouse_bite": {
+          "gt": 586,
+          "pred": 643,
+          "tp": 562,
+          "precision": 0.874,
+          "recall": 0.959,
+          "f1": 0.9146
+        },
+        "spur": {
+          "gt": 483,
+          "pred": 556,
+          "tp": 465,
+          "precision": 0.8363,
+          "recall": 0.9627,
+          "f1": 0.8951
+        },
+        "pin_hole": {
+          "gt": 470,
+          "pred": 817,
+          "tp": 463,
+          "precision": 0.5667,
+          "recall": 0.9851,
+          "f1": 0.7195
+        },
+        "spurious_copper": {
+          "gt": 464,
+          "pred": 565,
+          "tp": 459,
+          "precision": 0.8124,
+          "recall": 0.9892,
+          "f1": 0.8921
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          624,
+          1,
+          17,
+          0,
+          4,
+          6,
+          7
+        ],
+        [
+          0,
+          452,
+          0,
+          10,
+          4,
+          2,
+          10
+        ],
+        [
+          5,
+          0,
+          562,
+          1,
+          16,
+          0,
+          2
+        ],
+        [
+          0,
+          9,
+          2,
+          465,
+          1,
+          4,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          0,
+          463,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          0,
+          2,
+          0,
+          459,
+          2
+        ],
+        [
+          629,
+          924,
+          60,
+          78,
+          329,
+          94,
+          0
+        ]
+      ]
+    }
+  },
+  "hybrid_curated_holdout": {
+    "mode": "Hybrid",
+    "split": "curated_holdout",
+    "num_defective_boards": 25,
+    "defective_board_decisions": {
+      "PASS": 0,
+      "FAIL": 20,
+      "REVIEW": 5
+    },
+    "normal_50_board_decisions": {
+      "PASS": 4,
+      "FAIL": 0,
+      "REVIEW": 21
+    },
+    "corroborated_defects": 273,
+    "total_unique_defects_reported": 275,
+    "latency": {
+      "mean_ms": 509.83,
+      "median_ms": 256.35,
+      "p95_ms": 616.35,
+      "fps_mean": 2.0
+    },
+    "detection_metrics": {
+      "iou_threshold": 0.33,
+      "localization_agnostic": {
+        "tp": 180,
+        "fp": 95,
+        "fn": 0,
+        "precision": 0.6545,
+        "recall": 1.0,
+        "f1": 0.7912
+      },
+      "class_aware": {
+        "tp": 180,
+        "fp": 95,
+        "fn": 0,
+        "precision": 0.6545,
+        "recall": 1.0,
+        "f1": 0.7912
+      },
+      "mean_matched_iou": 0.8841,
+      "per_class": {
+        "open": {
+          "gt": 28,
+          "pred": 62,
+          "tp": 28,
+          "precision": 0.4516,
+          "recall": 1.0,
+          "f1": 0.6222
+        },
+        "short": {
+          "gt": 20,
+          "pred": 42,
+          "tp": 20,
+          "precision": 0.4762,
+          "recall": 1.0,
+          "f1": 0.6452
+        },
+        "mouse_bite": {
+          "gt": 38,
+          "pred": 41,
+          "tp": 38,
+          "precision": 0.9268,
+          "recall": 1.0,
+          "f1": 0.962
+        },
+        "spur": {
+          "gt": 30,
+          "pred": 38,
+          "tp": 30,
+          "precision": 0.7895,
+          "recall": 1.0,
+          "f1": 0.8824
+        },
+        "pin_hole": {
+          "gt": 28,
+          "pred": 35,
+          "tp": 28,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889
+        },
+        "spurious_copper": {
+          "gt": 36,
+          "pred": 57,
+          "tp": 36,
+          "precision": 0.6316,
+          "recall": 1.0,
+          "f1": 0.7742
+        }
+      },
+      "confusion_matrix_labels": [
+        "open",
+        "short",
+        "mouse_bite",
+        "spur",
+        "pin_hole",
+        "spurious_copper",
+        "background_or_missed"
+      ],
+      "confusion_matrix": [
+        [
+          28,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          38,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          28,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0
+        ],
+        [
+          34,
+          22,
+          3,
+          8,
+          7,
+          21,
+          0
+        ]
+      ]
+    }
+  }
+}
