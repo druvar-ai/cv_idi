@@ -47,24 +47,22 @@ def main() -> None:
     results["yolo11n_val"] = evaluate_yolo_model(Path("artifacts/yolo11n_bare_pcb"), manifest, split_name="val")
     results["yolo11s_val"] = evaluate_yolo_model(Path("artifacts/yolo11s_bare_pcb"), manifest, split_name="val")
 
-    print(f"3. Evaluating selected YOLO ({sel_yolo}) on held-out test, unseen-groups, and curated_holdout...")
+    print(f"3. Evaluating selected YOLO ({sel_yolo}) on strictly group-disjoint test (332) and curated_holdout (25)...")
     results["yolo_selected_test"] = evaluate_yolo_model(sel_yolo, manifest, split_name="test")
-    results["yolo_selected_test_unseen_groups"] = evaluate_yolo_model(sel_yolo, manifest, split_name="test", unseen_only=True)
     results["yolo_selected_curated_holdout"] = evaluate_yolo_model(sel_yolo, manifest, split_name="curated_holdout")
 
-    print("4. Evaluating Classical CV on held-out test, unseen-groups, and curated_holdout...")
+    print("4. Evaluating Classical CV on strictly group-disjoint test (332) and curated_holdout (25)...")
     results["classical_test"] = evaluate_classical_bare_pcb(manifest, split_name="test")
-    results["classical_test_unseen_groups"] = evaluate_classical_bare_pcb(manifest, split_name="test", unseen_only=True)
     results["classical_curated_holdout"] = evaluate_classical_bare_pcb(manifest, split_name="curated_holdout")
 
-    print("5. Evaluating PatchCore on val, test, unseen-groups, and curated_holdout...")
+    print("5. Evaluating PatchCore on val (200), strictly group-disjoint test (332), and curated_holdout (25)...")
     pc_dir = Path("artifacts/patchcore_bare_pcb")
     results["patchcore_val"] = evaluate_patchcore_model(pc_dir, manifest, split_name="val")
     results["patchcore_test"] = evaluate_patchcore_model(pc_dir, manifest, split_name="test")
-    results["patchcore_test_unseen_groups"] = evaluate_patchcore_model(pc_dir, manifest, split_name="test", unseen_only=True)
     results["patchcore_curated_holdout"] = evaluate_patchcore_model(pc_dir, manifest, split_name="curated_holdout")
 
-    print("6. Evaluating Hybrid mode on test (500 pairs) and curated_holdout (25 pairs)...")
+    print("6. Evaluating Hybrid mode on val (200), strictly group-disjoint test (332), and curated_holdout (25)...")
+    results["hybrid_val"] = evaluate_hybrid_mode(manifest, split_name="val")
     results["hybrid_test"] = evaluate_hybrid_mode(manifest, split_name="test")
     results["hybrid_curated_holdout"] = evaluate_hybrid_mode(manifest, split_name="curated_holdout")
 

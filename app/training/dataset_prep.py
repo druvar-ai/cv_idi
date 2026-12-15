@@ -214,6 +214,7 @@ def prepare_deeppcb_splits(
         "val": [],
         "curated_holdout": [],
         "test": [],
+        "test_overlapping_groups": [],
     }
 
     for entry in trainval_entries:
@@ -225,7 +226,14 @@ def prepare_deeppcb_splits(
         else:
             splits["train"].append(entry)
 
-    splits["test"] = list(test_entries)
+    # Strictly enforce group-disjoint test split: only unseen board groups belong in `test`;
+    # official test.txt entries sharing master-board groups with train/val are quarantined.
+    for entry in test_entries:
+        _, grp, _, _, _ = entry
+        if grp in unseen_test_set:
+            splits["test"].append(entry)
+        else:
+            splits["test_overlapping_groups"].append(entry)
 
     # Sort deterministically by sample_id
     for k in splits:
@@ -301,8 +309,9 @@ def prepare_deeppcb_splits(
             "groups": dict(sorted(group_counts.items())),
         }
 
-    # Verify zero sample-ID or image-hash leakage across train/val/curated_holdout/test
+    # Verify zero sample-ID or image-hash leakage across all splits
     id_sets = {k: {r["sample_id"] for r in recs} for k, recs in split_records.items()}
+    group_sets = {k: {r["group"] for r in recs} for k, recs in split_records.items()}
     hash_sets = {
         k: {r["test_sha256"] for r in recs} | {r["template_sha256"] for r in recs}
         for k, recs in split_records.items()
@@ -315,6 +324,12 @@ def prepare_deeppcb_splits(
                 raise RuntimeError(f"Sample ID leakage detected between {a} and {b}!")
             if hash_sets[a] & hash_sets[b]:
                 raise RuntimeError(f"Image hash leakage detected between {a} and {b}!")
+
+    # Strictly assert board-group disjointness among core splits (train, val, test) and curated_holdout vs test
+    for a, b in (("train", "val"), ("train", "test"), ("val", "test"), ("curated_holdout", "test")):
+        overlap = group_sets[a] & group_sets[b]
+        if overlap:
+            raise RuntimeError(f"Board-group leakage detected between {a} and {b}: {sorted(overlap)}")
 
     # Write Ultralytics data.yaml
     data_yaml = {

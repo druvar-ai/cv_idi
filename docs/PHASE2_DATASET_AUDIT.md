@@ -47,15 +47,21 @@ Raw DeepPCB annotations (`*_not/*.txt`) contain space-separated integers per lin
 
 > **Critical Mapping Note:** DeepPCB raw IDs `5` (`copper`) and `6` (`pin-hole`) swap positions relative to the Phase 2 YOLO canonical order (`4: pin_hole`, `5: spurious_copper`). Conversion scripts enforce this explicit mapping and reject unmapped IDs.
 
-### 1.4 Split Methodology & Data Leakage Prevention
-DeepPCB pairs are grouped by master 16k×16k PCB board (`groupXXXXX`). Splitting randomly by image within the same group leaks board-specific trace layouts between training and validation. Therefore, Phase 2 uses a **group-disjoint split** of `trainval.txt` (seed `42`):
-- **Train (`train`):** 775 pairs from `group00041` (175 pairs; excluding the 25 curated samples `00041000`–`00041024`), `group13000` (198), `group20085` (291), `group92000` (111).
-  - *PatchCore normal-only train set:* 773 unique `_temp.jpg` defect-free templates (deduplicated by SHA-256).
-- **Validation (`val`):** 200 pairs from 3 completely held-out board groups: `group44000` (50), `group50600` (50), `group77000` (100).
-  - *PatchCore validation set:* 200 normal `_temp.jpg` + 200 defective `_test.jpg` = 400 images.
-- **Curated Phase 1 Holdout (`curated_holdout`):** 25 pairs (`00041000`–`00041024`) preserved in `datasets/bare_pcb/`, excluded from training.
-- **Official Held-Out Test (`test`):** 500 pairs from `PCBData/test.txt` (never touched during training or hyperparameter tuning).
-  - Contains 332 pairs from 4 completely unseen board groups (`group12000`, `group12100`, `group12300`, `group90100`) and 168 pairs from distinct crops of the 7 `trainval` groups. Both overall `test` (500 pairs) and strictly unseen-group `test_unseen_groups` (332 pairs) are reported in evaluation.
+### 1.4 Split Methodology & Data Leakage Prevention (Corrected Group-Disjoint Split)
+DeepPCB pairs are grouped by 16k×16k master PCB board (`groupXXXXX`). An audit of DeepPCB's upstream `PCBData/test.txt` (500 pairs) revealed that while `0` image hashes overlap with `trainval.txt`, **168 of the 500 `test.txt` pairs originate from the same 7 master-board groups** present in `trainval.txt` (`82` pairs from `train` groups `00041, 13000, 20085, 92000`; `86` pairs from `val` groups `44000, 50600, 77000`). Only **332 pairs** belong to completely unseen board groups (`group12000`, `group12100`, `group12300`, `group90100`).
+
+To enforce **strict board-group disjointness** (`split_hash=2e0201911606dbc92cf2a5773290f6717dc532bd2dd86ed47b74d389d1c0e6b3`), `prepare_deeppcb_splits()` quarantines those 168 overlapping pairs and guarantees zero shared groups and zero shared SHA-256 hashes across `train`, `val`, and `test`:
+
+| Split | Pairs | Unique Templates | Boxes | Board Groups | Shared Groups w/ Train or Val |
+|---|---|---|---|---|---|
+| `train` | `775` | `773` | `5,508` | `group00041` (175), `group13000` (198), `group20085` (291), `group92000` (111) | — |
+| `val` | `200` | `200` | `1,185` | `group44000` (50), `group50600` (50), `group77000` (100) | `[]` (Disjoint) |
+| **`test` (Strict Disjoint)** | **`332`** | **`332`** | **`2,095`** | `group12000` (14), `group12100` (146), `group12300` (98), `group90100` (74) | **`[]` (Disjoint)** |
+| `curated_holdout` (Phase 1) | `25` | `25` | `180` | `group00041` (25) | Shares `group00041` w/ `train` (`0` shared hashes); preserved solely for legacy `BarePCBEvaluator` |
+| `test_overlapping_groups` (Quarantined) | `168` | `168` | `1,045` | `00041` (21), `13000` (18), `20085` (34), `44000` (50), `50600` (29), `77000` (7), `92000` (9) | Excluded from `test` evaluation to eliminate master-board leakage |
+
+- *PatchCore normal-only train set:* `773` SHA-256-unique `_temp.jpg` templates from `train`. (Note: 3 `train` templates `20085159/167/168` share one blank template hash `353ef8530553`, deduplicated to 1 copy.)
+- *PatchCore validation & test sets:* `200` normal + `200` defective on `val`; `332` normal + `332` defective on strictly group-disjoint `test`.
 
 ### 1.5 Known Bare PCB Data Limitations
 1. **Binarized / Thresholded Imagery:** DeepPCB images are pre-binarized linear-scan CCD crops (`640 x 640`), not raw multi-color/variable-lighting RGB photographs. Models trained on DeepPCB will not generalize directly to unthresholded color PCB photos without domain adaptation or retraining.

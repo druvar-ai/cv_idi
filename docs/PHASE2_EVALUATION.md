@@ -1,14 +1,14 @@
-# Phase 2 Model Evaluation Report
+# Phase 2 Model Evaluation Report (Strict Group-Disjoint Protocol)
 
 **Course:** ACSC502 — Computer Vision  
 **Hardware:** NVIDIA GeForce RTX 4060 Laptop GPU (8,188 MiB VRAM), WSL2 Ubuntu, Python 3.12.11, PyTorch `2.15.0+cu132`  
-**Dataset Split Manifest:** `artifacts/manifests/deeppcb_split_manifest.json` (`split_hash=e68d476efa20527c2fbe32271a00789a861401108039f9dd5fe1259acff3c5ca`)
+**Dataset Split Manifest:** `artifacts/manifests/deeppcb_split_manifest.json` (`split_hash=2e0201911606dbc92cf2a5773290f6717dc532bd2dd86ed47b74d389d1c0e6b3`)
 
 ---
 
 ## 1. YOLO11 Candidate Comparison & Model Selection (`val` Split)
 
-Evaluated on the strictly group-disjoint `val` split (`200` images, `1,185` defect boxes across `group44000`, `group50600`, `group77000`, never seen during training):
+Evaluated on the strictly group-disjoint `val` split (`200` images, `1,185` defect boxes across `group44000`, `group50600`, `group77000`):
 
 | Metric | `YOLO11n` (`conf=0.45`) | `YOLO11s` (`conf=0.45`) |
 |---|---|---|
@@ -20,7 +20,7 @@ Evaluated on the strictly group-disjoint `val` split (`200` images, `1,185` defe
 | **Class-Aware F1 (IoU ≥ 0.33)** | **`0.8638`** (`TP=1075, FP=229, FN=110`) | `0.8453` (`TP=1087, FP=300, FN=98`) |
 | **Localization-Agnostic F1** | **`0.8927`** | `0.8748` |
 | **Mean Matched IoU** | `0.8569` | `0.8627` |
-| **Median / Mean Latency** | **`7.88 ms`** (at selection) / `9.65 ms` | `8.05–8.21 ms` / `8.50 ms` |
+| **Median Latency** | **`8.83 ms`** (`113.2 FPS`) | `8.06 ms` (`124.1 FPS`) |
 | **Checkpoint Size (`best.pt` / `best.onnx`)** | **`5.25 MB`** / `10.14 MB` | `18.29 MB` / `36.14 MB` |
 | **Peak Inference VRAM** | **`55.8 MB`** | `110.6 MB` |
 
@@ -37,63 +37,68 @@ Evaluated on the strictly group-disjoint `val` split (`200` images, `1,185` defe
 | **`0.45` (Selected)** | **1,075** | **229** | **110** | **`0.8244`** | **`0.9072`** | **`0.8638`** |
 | `0.50` | 1,067 | 196 | 118 | `0.8448` | `0.9004` | `0.8717` |
 
-`conf=0.45` was selected to keep recall above `90%` on unseen boards while eliminating `41.1%` of false positives relative to `0.25`.
-
 ---
 
-## 2. Selected YOLO11n Evaluation on Untouched Held-Out `test` Set
+## 2. Selected YOLO11n Evaluation on Strictly Group-Disjoint `test` Set
 
-### 2.1 Aggregate Metrics (`500` images, `3,140` GT boxes; plus `332` Unseen-Group Subset)
+### 2.1 Aggregate Metrics (`332` Unseen-Board Pairs, `2,095` GT Boxes)
 | Split | mAP@0.5 | mAP@0.5:0.95 | Loc F1 | Class-Aware P | Class-Aware R | Class-Aware F1 | Mean IoU | Median Latency | FPS |
 |---|---|---|---|---|---|---|---|---|---|
-| `test` (500 imgs) | `0.9610` | `0.7478` | `0.9333` | `0.8928` | `0.9490` | `0.9200` | `0.8649` | `8.27 ms` | `120.9` |
-| `test_unseen_groups` (332 imgs) | — | — | `0.9417` | `0.9048` | `0.9618` | `0.9324` | `0.8680` | `8.10 ms` | `123.5` |
+| **`test` (332 strict unseen)** | **`0.9674`** | **`0.7572`** | **`0.9417`** | **`0.9048`** | **`0.9618`** | **`0.9324`** | **`0.8680`** | **`9.18 ms`** | **`108.9`** |
 | `curated_holdout` (25 imgs) | — | — | `0.9275` | `0.8689` | `0.9944` | `0.9275` | `0.8844` | `10.62 ms` | `94.1` |
 
-### 2.2 Per-Class Performance (`test`, `500` images)
+### 2.2 Per-Class Performance (`test`, `332` strict unseen pairs)
 | Class | GT | Pred | TP | Precision | Recall | F1 | AP@0.5 |
 |---|---|---|---|---|---|---|---|
-| `open` | 659 | 678 | 619 | `0.9130` | `0.9393` | `0.9260` | `0.9670` |
-| `short` | 478 | 508 | 428 | `0.8425` | `0.8954` | `0.8682` | `0.8976` |
-| `mouse_bite` | 586 | 620 | 562 | `0.9065` | `0.9590` | `0.9320` | `0.9738` |
-| `spur` | 483 | 479 | 454 | `0.9478` | `0.9400` | `0.9439` | `0.9673` |
-| `pin_hole` | 470 | 545 | 463 | `0.8495` | `0.9851` | `0.9123` | `0.9857` |
-| `spurious_copper` | 464 | 508 | 454 | `0.8937` | `0.9784` | `0.9342` | `0.9746` |
+| `open` | 447 | 437 | 422 | `0.9657` | `0.9441` | `0.9548` | `0.9797` |
+| `short` | 318 | 348 | 282 | `0.8103` | `0.8868` | `0.8468` | `0.8778` |
+| `mouse_bite` | 376 | 397 | 370 | `0.9320` | `0.9840` | `0.9573` | `0.9867` |
+| `spur` | 313 | 313 | 303 | `0.9681` | `0.9681` | `0.9681` | `0.9853` |
+| `pin_hole` | 325 | 380 | 324 | `0.8526` | `0.9969` | `0.9191` | `0.9933` |
+| `spurious_copper` | 316 | 352 | 314 | `0.8920` | `0.9937` | `0.9401` | `0.9818` |
 
-### 2.3 Confusion Matrix (`test`, rows = GT, cols = Predicted; last row/col = Background FP / Missed FN)
+### 2.3 Confusion Matrix (`test`, `332` pairs; rows = GT, cols = Predicted; last row/col = Background FP / Missed FN)
 ```
 Labels: [open, short, mouse_bite, spur, pin_hole, spurious_copper, bg/missed]
-open:            [619,   1,  15,   0,   0,   6,  18]
-short:           [  0, 428,   0,   0,   4,   1,  45]
-mouse_bite:      [  1,   0, 562,   1,   3,   0,  19]
-spur:            [  0,   0,   2, 454,   1,   2,  24]
-pin_hole:        [  0,   1,   2,   0, 463,   0,   4]
-spurious_copper: [  0,   1,   0,   2,   0, 454,   7]
-bg_FP:           [ 58,  77,  39,  22,  74,  45,   0]
+open:            [422,   0,  11,   0,   0,   2,  12]
+short:           [  0, 282,   0,   0,   3,   1,  32]
+mouse_bite:      [  0,   0, 370,   0,   1,   0,   5]
+spur:            [  0,   0,   0, 303,   0,   1,   9]
+pin_hole:        [  0,   0,   1,   0, 324,   0,   0]
+spurious_copper: [  0,   0,   0,   0,   0, 314,   2]
+bg_FP:           [ 15,  66,  15,  10,  52,  34,   0]
 ```
 
 ---
 
-## 3. PatchCore Normal-Only Evaluation
+## 3. PatchCore Normal-Only Calibration & Evaluation
 
-### 3.1 Feature Hierarchy Ablation & Coreset Ratio Benchmarking (`val` Split)
-- **Feature Hierarchy Discovery:** Standard MVTec-style `["layer2", "layer3"]` at `256x256` achieved only `0.5930` validation AUROC because stride-16 `layer3` features blur small 15–40 px PCB trace defects. Switching to finer-stride `["layer2", "layer1"]` (`768`-dim uncompressed) at `320x320` improved validation AUROC to **`0.8589`** (`+0.2659`).
-- **Coreset Subsampling Benchmark (`773` normal templates, `1,236,800` raw patches):**
+PatchCore outputs **image-level anomaly scores and class-agnostic spatial localization heatmaps**, not semantic defect class labels.
 
-| Coreset Ratio | Coreset Patches | Bank File Size | Val Image AUROC | Val F1 | Val Precision | Val Recall | Val Normal FPR | Val Median Latency |
-|---|---|---|---|---|---|---|---|---|
-| `0.025` | 30,920 | `45.29 MB` | `0.8569` | `0.8068` | — | — | `0.4050` | `46.00 ms` |
-| `0.015` | 18,552 | `27.18 MB` | `0.8470` | `0.7911` | — | — | `0.3600` | `36.91 ms` |
-| **`0.010` (Selected)** | **12,368** | **`18.12 MB`** | **`0.8589`** | **`0.8098`** | **`0.7328`** | **`0.9050`** | **`0.3300`** | **`33.59 ms`** |
+### 3.1 Feature Hierarchy & Coreset Benchmarking (`val` Split)
+- Switching from MVTec-style `["layer2", "layer3"]` (`256x256`) to finer-stride `["layer2", "layer1"]` (`320x320`, `768`-dim) raised `val` AUROC from `0.5930` to `0.8589`.
+- Coreset subsampling across `773` normal templates (`1,236,800` raw patches):
+  - `0.025` (`30,920` patches, `45.29 MB`): `AUROC=0.8569`, `F1=0.8068`, `FPR=0.405`, `46.00 ms`
+  - `0.015` (`18,552` patches, `27.18 MB`): `AUROC=0.8470`, `F1=0.7911`, `FPR=0.360`, `36.91 ms`
+  - **`0.010` (`12,368` patches, `18.12 MB`, Selected)**: `AUROC=0.8589`, `F1=0.8098`, `FPR=0.330`, `33.59 ms`
 
-Selected operating threshold calibrated on `val`: `0.397429`.
+### 3.2 Validation Threshold Trade-Off Curve (`val`, `200` Normal + `200` Defective)
+| Threshold | Sensitivity (Recall) | Specificity | Normal FPR | Precision | F1 |
+|---|---|---|---|---|---|
+| **`0.39743` (Selected, F1-opt)** | **`0.9050`** | **`0.6700`** | **`0.3300`** | **`0.7328`** | **`0.8098`** |
+| `0.40982` | `0.8300` | `0.7500` | `0.2500` | `0.7685` | `0.7981` |
+| `0.41580` | `0.7650` | `0.8000` | `0.2000` | `0.7927` | `0.7786` |
+| `0.42725` | `0.6450` | `0.8500` | `0.1500` | `0.8113` | `0.7187` |
+| `0.43681` | `0.5450` | `0.9000` | `0.1000` | `0.8450` | `0.6626` |
+| `0.46133` | `0.3200` | `0.9500` | `0.0500` | `0.8649` | `0.4672` |
 
-### 3.2 Held-Out PatchCore Results
-| Split | Normal / Defective Imgs | Image AUROC | Precision @ Thr | Recall @ Thr | F1 @ Thr | Normal FPR | Peak-Near-GT Rate | GT/BG Map Ratio | Median Latency |
-|---|---|---|---|---|---|---|---|---|---|
-| `val` | 200 / 200 | `0.8589` | `0.7328` | `0.9050` | `0.8098` | `0.3300` | `0.7900` | `1.446x` | `21.66 ms` (`46.2 FPS`) |
-| `test` | 500 / 500 | `0.8137` | `0.7461` | `0.6640` | `0.7026` | `0.2260` | `0.6820` | `1.277x` | `21.45 ms` (`46.6 FPS`) |
-| `test_unseen_groups` | 332 / 332 | `0.7848` | `0.7326` | `0.6355` | `0.6806` | `0.2319` | `0.6114` | `1.241x` | `21.20 ms` (`47.2 FPS`) |
-| `curated_holdout` | 25 / 25 | `0.7656` | `0.6897` | `0.8000` | `0.7407` | `0.3600` | `0.5600` | `1.296x` | `21.76 ms` (`46.0 FPS`) |
+Because PatchCore operates **without a paired golden template** on unseen board designs, novel normal copper layouts yield patch distances up to `~0.42`, creating an inherent sensitivity–specificity trade-off. Tightening the threshold to cut normal FPR below `15%` drops defect sensitivity below `65%`. The F1-optimal threshold `0.397429` preserves high screening sensitivity (`90.5%` on `val`).
 
-> **Pixel-Level Metric Note:** DeepPCB provides bounding boxes only (no pixel segmentation masks), so pixel-level AUROC and AUPRO cannot be computed. Localization is measured instead via peak-within-16px-of-GT-box rate and mean anomaly intensity ratio inside GT boxes vs. background.
+### 3.3 Held-Out PatchCore Results (@ `threshold=0.397429`)
+| Split | Normal / Defective Imgs | Image AUROC | Sensitivity (Recall) | Specificity | Precision | F1 | Normal FPR | Counts `(TP/FP/TN/FN)` | Peak-Near-GT Rate | Median Latency |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `val` | 200 / 200 | `0.8589` | `0.9050` | `0.6700` | `0.7328` | `0.8098` | `0.3300` | `181 / 66 / 134 / 19` | `0.7900` | `21.73 ms` (`46.0 FPS`) |
+| **`test` (strict)** | **332 / 332** | **`0.7848`** | **`0.6355`** | **`0.7681`** | **`0.7326`** | **`0.6806`** | **`0.2319`** | **`211 / 77 / 255 / 121`** | **`0.6114`** | **`21.41 ms` (`46.7 FPS`)** |
+| `curated_holdout` | 25 / 25 | `0.7656` | `0.8000` | `0.6400` | `0.6897` | `0.7407` | `0.3600` | `20 / 9 / 16 / 5` | `0.5600` | `21.34 ms` (`46.9 FPS`) |
+
+> **Note:** On the earlier unquarantined 500-image `test.txt` (before removing the 168 overlapping master-board pairs), PatchCore measured `0.8137` AUROC (`22.60%` FPR). Removing those 168 overlapping pairs shows the true leak-free unseen-board generalization is `0.7848` AUROC (`23.19%` FPR). Pixel-level AUROC and AUPRO are not computable because DeepPCB provides bounding boxes only.

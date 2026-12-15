@@ -34,7 +34,8 @@ def render_bare_pcb_page(history: HistoryManager) -> None:
     readiness = router.check_readiness()
 
     # Model Readiness & Execution Device Banner
-    with st.expander("Model Readiness & Compute Telemetry", expanded=False):
+    all_ai_ready = readiness.yolo_ready and readiness.patchcore_ready
+    with st.expander("Model Readiness & Compute Telemetry", expanded=not all_ai_ready):
         r1, r2, r3 = st.columns(3)
         with r1:
             if readiness.yolo_ready:
@@ -48,6 +49,11 @@ def render_bare_pcb_page(history: HistoryManager) -> None:
                 st.warning(f"**PatchCore:** {readiness.patchcore_message}")
         with r3:
             st.info(f"**Compute Device:** {readiness.device_available}")
+        if not all_ai_ready:
+            st.info(
+                "Missing Phase 2 weights? Run `python scripts/setup_artifacts.py --verify` or "
+                "`python scripts/setup_artifacts.py --rebuild-all` (see `docs/PHASE2_DEPLOYMENT_GUIDE.md`)."
+            )
 
     # Mode Selection & Threshold Controls
     available_modes = ["Classical CV"]
@@ -60,10 +66,18 @@ def render_bare_pcb_page(history: HistoryManager) -> None:
 
     m_col1, m_col2, m_col3 = st.columns([2, 1, 1])
     with m_col1:
+        mode_labels = {
+            "Classical CV": "Classical CV",
+            "YOLO11": "YOLO11 (Recommended)",
+            "PatchCore": "PatchCore (Anomaly)",
+            "Hybrid": "Hybrid (Experimental)",
+        }
+        default_idx = available_modes.index("YOLO11") if "YOLO11" in available_modes else 0
         selected_mode = st.radio(
             "Inspection Mode:",
             available_modes,
-            index=len(available_modes) - 1 if "Hybrid" in available_modes else 0,
+            index=default_idx,
+            format_func=lambda m: mode_labels.get(m, m),
             horizontal=True,
         )
     with m_col2:

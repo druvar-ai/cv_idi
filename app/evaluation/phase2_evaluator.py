@@ -379,7 +379,11 @@ def evaluate_patchcore_model(
     prec, rec, f1, _ = precision_recall_fscore_support(y_arr, preds, average="binary", zero_division=0)
     tn = int(np.sum((y_arr == 0) & (preds == 0)))
     fp = int(np.sum((y_arr == 0) & (preds == 1)))
+    tp = int(np.sum((y_arr == 1) & (preds == 1)))
+    fn = int(np.sum((y_arr == 1) & (preds == 0)))
     fpr = fp / max(1, tn + fp)
+    specificity = tn / max(1, tn + fp)
+    sensitivity = tp / max(1, tp + fn)
     bank_mb = round((artifact_dir / detector.metadata.checkpoint_file).stat().st_size / (1024 * 1024), 2)
 
     return {
@@ -390,10 +394,13 @@ def evaluate_patchcore_model(
         "device": detector.device,
         "threshold": detector.threshold,
         "image_auroc": round(auroc, 4),
+        "sensitivity_at_threshold": round(float(sensitivity), 4),
+        "specificity_at_threshold": round(float(specificity), 4),
         "precision_at_threshold": round(float(prec), 4),
         "recall_at_threshold": round(float(rec), 4),
         "f1_at_threshold": round(float(f1), 4),
         "normal_board_fpr": round(float(fpr), 4),
+        "confusion_counts": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
         "localization_proxy": {
             "peak_near_gt_box_rate": round(peak_in_gt_hits / max(1, total_defective), 4),
             "mean_gt_to_bg_anomaly_ratio": round(float(np.mean(gt_box_hit_ratios)) if gt_box_hit_ratios else 0.0, 3),
@@ -432,30 +439,40 @@ def evaluate_hybrid_mode(
         test = cv2.imread(rec["test_image"])
         gt_b, gt_c = _load_gt_boxes_canonical(Path(rec["source_annotation"]))
 
-        verdict = router.inspect(
-            mode="Hybrid",
-            test_bgr=test,
-            reference_bgr=ref,
-            inspection_id=f"EVAL-HYB-{rec['sample_id']}",
-        )
-        decisions[verdict.decision] = decisions.get(verdict.decision, 0) + 1
-        latencies.append(verdict.processing_time_ms)
-        corroborated_total += int(verdict.quality_metrics.get("corroborated_defects", 0))
-        total_detected += len(verdict.defects)
+        try:
+            verdict = router.inspect(
+                mode="Hybrid",
+                test_bgr=test,
+                reference_bgr=ref,
+                inspection_id=f"EVAL-HYB-{rec['sample_id']}",
+            )
+            decisions[verdict.decision] = decisions.get(verdict.decision, 0) + 1
+            latencies.append(verdict.processing_time_ms)
+            corroborated_total += int(verdict.quality_metrics.get("corroborated_defects", 0))
+            total_detected += len(verdict.defects)
 
-        all_gt_boxes.append(gt_b)
-        all_gt_cls.append(gt_c)
-        all_pred_boxes.append([d.bounding_box for d in verdict.defects])
-        all_pred_cls.append([d.category for d in verdict.defects])
+            all_gt_boxes.append(gt_b)
+            all_gt_cls.append(gt_c)
+            all_pred_boxes.append([d.bounding_box for d in verdict.defects])
+            all_pred_cls.append([d.category for d in verdict.defects])
+        except ValueError:
+            decisions["REVIEW"] = decisions.get("REVIEW", 0) + 1
+            all_gt_boxes.append(gt_b)
+            all_gt_cls.append(gt_c)
+            all_pred_boxes.append([])
+            all_pred_cls.append([])
 
         if idx < min(50, len(items)):
-            v_norm = router.inspect(
-                mode="Hybrid",
-                test_bgr=ref.copy(),
-                reference_bgr=ref,
-                inspection_id=f"EVAL-HYB-NORM-{rec['sample_id']}",
-            )
-            normal_decisions[v_norm.decision] = normal_decisions.get(v_norm.decision, 0) + 1
+            try:
+                v_norm = router.inspect(
+                    mode="Hybrid",
+                    test_bgr=ref.copy(),
+                    reference_bgr=ref,
+                    inspection_id=f"EVAL-HYB-NORM-{rec['sample_id']}",
+                )
+                normal_decisions[v_norm.decision] = normal_decisions.get(v_norm.decision, 0) + 1
+            except ValueError:
+                normal_decisions["REVIEW"] = normal_decisions.get("REVIEW", 0) + 1
 
     pr_metrics = _compute_class_aware_pr(
         all_gt_boxes, all_gt_cls, all_pred_boxes, all_pred_cls, YOLO_CLASS_NAMES, iou_threshold=iou_threshold_eval

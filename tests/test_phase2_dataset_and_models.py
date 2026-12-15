@@ -82,6 +82,16 @@ def test_split_manifest_integrity_if_present():
     assert not (train_ids & cur_ids)
     assert not (train_ids & test_ids)
     assert not (val_ids & test_ids)
+
+    # Strict board-group disjointness among train, val, and test
+    train_grps = {r["group"] for r in splits["train"]}
+    val_grps = {r["group"] for r in splits["val"]}
+    test_grps = {r["group"] for r in splits["test"]}
+    cur_grps = {r["group"] for r in splits["curated_holdout"]}
+    assert not (train_grps & val_grps)
+    assert not (train_grps & test_grps)
+    assert not (val_grps & test_grps)
+    assert not (cur_grps & test_grps)
     assert m["rejected_boxes"] == 0
 
 

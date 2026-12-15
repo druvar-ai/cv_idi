@@ -46,6 +46,7 @@ def _make_sample_outputs():
     )
     amap = np.full((640, 640), 0.15, dtype=np.float32)
     amap[95:145, 95:145] = 0.72  # Strong anomaly over the open defect
+    amap[300:330, 300:330] = 0.65  # Strong anomaly corroborating CV spur
     pc_res = PatchCoreInferenceResult(
         model_name="patchcore_bare_pcb",
         device="cpu",
@@ -63,14 +64,42 @@ def _make_sample_outputs():
 
 def test_hybrid_correlation_prevents_double_counting():
     cv_res, yolo_res, pc_res = _make_sample_outputs()
+    # Add a low-confidence uncorroborated YOLO box (<0.55) and an uncorroborated CV jitter box
+    yolo_res.detections.append(
+        YOLODetection(3, 3, "spur", (520, 520, 540, 540), (530.0, 530.0), 400.0, 0.48, "yolo11n_bare_pcb")
+    )
+    cv_res.defects.append(
+        ClassifiedDefect(3, 4, "spur", (560, 560, 580, 580), (570.0, 570.0), 80.0, 0.80, "Rule-4", "excess")
+    )
     items = correlate_hybrid_detections(cv_res, yolo_res, pc_res, match_iou_threshold=0.25)
-    # 1 overlapping open (merged!) + 1 yolo-only mouse_bite + 1 cv-only spur = 3 unique defects (not 4)
+    # 1 overlapping open (merged!) + 1 high-conf yolo mouse_bite + 1 PC-corroborated CV spur = 3 unique defects
+    # (low-conf uncorroborated YOLO 0.48 and uncorroborated CV jitter 80px are filtered)
     assert len(items) == 3
     open_item = next(d for d in items if d.category == "open")
     assert "yolo11n_bare_pcb" in open_item.source_models
     assert "Classical CV" in open_item.source_models
     assert "PatchCore" in open_item.source_models
     assert open_item.evidence["patchcore_local_ratio"] > 1.0
+
+
+def test_missing_artifacts_readiness_graceful(tmp_path):
+    cfg_p = tmp_path / "routing.yaml"
+    cfg_p.write_text(
+        f"routing:\n  selected_yolo_artifact_dir: '{(tmp_path / 'no_yolo').as_posix()}'\n"
+        f"  patchcore_artifact_dir: '{(tmp_path / 'no_pc').as_posix()}'\n"
+        f"  selected_models_manifest: '{(tmp_path / 'none.json').as_posix()}'\n",
+        encoding="utf-8",
+    )
+    router = BarePCBRouter(routing_config_path=cfg_p)
+    status = router.check_readiness()
+    assert not status.yolo_ready
+    assert not status.patchcore_ready
+    assert "Unavailable" in status.yolo_message
+    assert "Unavailable" in status.patchcore_message
+    with pytest.raises(FileNotFoundError):
+        router.get_yolo()
+    with pytest.raises(FileNotFoundError):
+        router.get_patchcore()
 
 
 def test_hybrid_decision_engine_rules():

@@ -78,10 +78,16 @@ def correlate_hybrid_detections(
     patchcore_result: Optional[PatchCoreInferenceResult],
     match_iou_threshold: float = 0.25,
     allow_center_containment: bool = True,
+    yolo_uncorroborated_min_conf: float = 0.55,
+    cv_only_patchcore_promote_ratio: float = 1.15,
 ) -> List[StandardizedDefectItem]:
     """Correlate Classical CV, YOLO11, and PatchCore outputs without double-counting."""
     yolo_dets = list(yolo_result.detections) if yolo_result is not None else []
     cv_dets = list(classical_result.defects) if classical_result is not None else []
+    cv_aligned_ok = (
+        classical_result is not None
+        and bool(classical_result.registration_info.get("is_aligned", True))
+    )
 
     amap = patchcore_result.anomaly_map if patchcore_result is not None else None
     pc_thresh = float(patchcore_result.threshold) if patchcore_result is not None else None
@@ -111,8 +117,6 @@ def correlate_hybrid_detections(
     for ydet in yolo_dets:
         overlapping_cv: List[Tuple[int, float]] = []
         for idx, cdet in enumerate(cv_dets):
-            if idx in matched_cv_indices:
-                continue
             ok, iou = _boxes_correspond(
                 ydet.bbox,
                 cdet.bbox,
@@ -123,6 +127,10 @@ def correlate_hybrid_detections(
                 overlapping_cv.append((idx, iou))
 
         overlapping_cv.sort(key=lambda pair: pair[1], reverse=True)
+        # When aligned Classical CV found no overlapping difference, filter borderline YOLO alerts
+        if cv_aligned_ok and not overlapping_cv and ydet.confidence < yolo_uncorroborated_min_conf:
+            continue
+
         pc_ev = _local_pc_evidence(ydet.bbox)
         sources = [ydet.source_model]
         evidence: Dict[str, Any] = {
@@ -178,19 +186,19 @@ def correlate_hybrid_detections(
         )
         next_id += 1
 
-    # 2. Retain unmatched Classical CV detections corroborated by PatchCore or substantial area (>=120px)
-    #    to prevent minor ORB sub-pixel edge-jitter noise from inflating false positives in Hybrid mode.
+    # 2. Retain unmatched Classical CV detections ONLY when corroborated by strong PatchCore
+    #    evidence (or when YOLO is absent), preventing ORB sub-pixel edge-jitter FPs.
     for idx, cdet in enumerate(cv_dets):
         if idx in matched_cv_indices:
             continue
         pc_ev = _local_pc_evidence(cdet.bbox)
-        has_pc_support = pc_ev.get("patchcore_local_ratio", 0.0) >= 0.85
-        if cdet.area < 120.0 and not has_pc_support:
+        has_pc_support = pc_ev.get("patchcore_local_ratio", 0.0) >= cv_only_patchcore_promote_ratio
+        if yolo_result is not None and not has_pc_support:
             continue
         canon_cat = PHASE1_TO_CANONICAL_NAME.get(cdet.class_name, cdet.class_name)
         sources = ["Classical CV"]
         details = f"CV={cdet.class_name}({cdet.confidence:.2f})"
-        if has_pc_support:
+        if pc_ev.get("patchcore_local_ratio", 0.0) >= 0.85:
             sources.append("PatchCore")
             details += f", PatchCoreRatio={pc_ev['patchcore_local_ratio']:.2f}x"
 
@@ -432,6 +440,8 @@ class BarePCBRouter:
                 patchcore_result=pc_res,
                 match_iou_threshold=float(corr_cfg.get("match_iou_threshold", 0.25)),
                 allow_center_containment=bool(corr_cfg.get("allow_center_containment_match", True)),
+                yolo_uncorroborated_min_conf=float(corr_cfg.get("yolo_uncorroborated_min_conf", 0.55)),
+                cv_only_patchcore_promote_ratio=float(corr_cfg.get("cv_only_patchcore_promote_ratio", 1.15)),
             )
             hybrid_vis = draw_hybrid_overlay(test_bgr, correlated)
             total_ms = (time.perf_counter() - t0) * 1000.0

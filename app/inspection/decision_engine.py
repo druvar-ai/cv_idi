@@ -435,13 +435,27 @@ class UnifiedDecisionEngine:
             has_patchcore_support = pc_anomalous and any(
                 d.evidence.get("patchcore_local_ratio", 0.0) >= 0.85 for d in correlated_defects
             )
+            zero_cv_y_dis = float(rules.get("hybrid_zero_cv_yolo_disagreement_conf", 0.70))
+            zero_cv_pc_mult = float(rules.get("hybrid_zero_cv_patchcore_mult", 1.15))
 
             if classical_zero_defects:
-                decision = "REVIEW"
-                reason = (
-                    f"AI models flagged {len(correlated_defects)} candidate(s) while aligned "
-                    "Classical reference subtraction found zero defects; held for REVIEW."
+                max_y_conf = max(
+                    (d.confidence for d in correlated_defects if any("YOLO" in s for s in d.source_models)),
+                    default=0.0,
                 )
+                pc_strong = pc_score is not None and pc_thresh is not None and pc_score >= pc_thresh * zero_cv_pc_mult
+                if max_y_conf >= zero_cv_y_dis or pc_strong:
+                    decision = "REVIEW"
+                    reason = (
+                        f"Strong AI disagreement (max YOLO={max_y_conf:.2f}, PatchCore={pc_score or 0.0:.3f}) "
+                        "while aligned Classical reference subtraction found zero defects; held for REVIEW."
+                    )
+                else:
+                    decision = "PASS"
+                    reason = (
+                        "Aligned Classical reference subtraction confirmed zero defects and no high-confidence "
+                        "AI disagreement exceeded validation review thresholds."
+                    )
             elif has_corroborated or (classical_result is None and has_strong_yolo) or (has_strong_yolo and has_patchcore_support):
                 decision = "FAIL"
                 crit = sum(1 for d in correlated_defects if d.severity == "CRITICAL")
@@ -456,16 +470,18 @@ class UnifiedDecisionEngine:
                     f"{classical_only_count} Classical-only, {yolo_count} YOLO); engineering review required."
                 )
         elif pc_anomalous and pc_score is not None and pc_thresh is not None:
-            if pc_score >= pc_thresh * pc_strong_mult:
-                decision = "REVIEW"
+            classical_zero_defects = classical_result is not None and len(classical_result.defects) == 0
+            zero_cv_pc_mult = float(rules.get("hybrid_zero_cv_patchcore_mult", 1.15))
+            if classical_zero_defects and pc_score < pc_thresh * zero_cv_pc_mult:
+                decision = "PASS"
                 reason = (
-                    f"No discrete YOLO/Classical box detected, but PatchCore anomaly score "
-                    f"({pc_score:.4f}) strongly exceeds threshold ({pc_thresh:.4f}); held for REVIEW."
+                    f"Aligned Classical subtraction confirmed zero defects and PatchCore score "
+                    f"({pc_score:.4f}) is below reference-override review threshold ({pc_thresh * zero_cv_pc_mult:.4f})."
                 )
             else:
                 decision = "REVIEW"
                 reason = (
-                    f"PatchCore flagged potential novel anomaly (score={pc_score:.4f} >= {pc_thresh:.4f}) "
+                    f"PatchCore flagged potential anomaly (score={pc_score:.4f} >= {pc_thresh:.4f}) "
                     "without discrete defect localization; held for REVIEW."
                 )
         else:
