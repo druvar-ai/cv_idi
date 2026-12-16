@@ -2,488 +2,225 @@
 
 [![Python Version](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.14-blue.svg)](https://www.python.org/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-5.0%20%7C%205.1-green.svg)](https://opencv.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.56%20%7C%201.68-red.svg)](https://streamlit.io/)
-[![Pytest Tests](https://img.shields.io/badge/Tests-45%20Passed%20(100%25)-brightgreen.svg)]()
-[![Academic Phase](https://img.shields.io/badge/Phase-Phase%202%20(Classical%20%2B%20YOLO11%20%2B%20PatchCore)-blue.svg)]()
+[![PyTorch + YOLO11](https://img.shields.io/badge/Phase%202-YOLO11n%20%2B%20PatchCore-cyan.svg)](https://docs.ultralytics.com/models/yolo11/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.56%2B-red.svg)](https://streamlit.io/)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-orange.svg)](LICENSE)
 
-> **Academic Course Identity:**  
-> **Course:** Computer Vision — ACSC502  
-> **Department:** Department of Artificial Intelligence & Machine Learning / Data Science (AI&ML / AI&DS)  
-> **Semester:** 5th Semester, B.Tech / B.E.  
+> **Course:** Computer Vision — ACSC502 (5th Semester, AI & ML)  
+> **Institution:** East West Institute of Technology (EWIT), Bengaluru  
 > **Academic Year:** 2026–2027  
-> **Application Domain:** Industrial Machine Vision — Automated Optical Inspection (AOI)  
-> **Phase:** Phase 2 — Hybrid Multi-Model Intelligent Computer Vision (Preserving Full Phase 1 Baseline)  
+> **Repository:** [`https://github.com/druvar-ai/cv_idi`](https://github.com/druvar-ai/cv_idi)
 
 ---
 
-## Phase 2 Quick Overview & Documentation Index
+## 1. Project Overview & Objectives
 
-Phase 2 extends the preserved Phase 1 Classical CV system into a reproducible, locally deployable multi-model inspection application:
-- **Bare PCB (Module A):** Selectable across **Classical CV**, **YOLO11 (Recommended)** (`yolo11n`, strictly group-disjoint `test` `mAP@0.5 = 0.9674`, class-aware F1 `0.9324`, `9.18 ms`), **PatchCore** (`WideResNet-50-2` normal-only anomaly detection, `test` image AUROC `0.7848`), and **Hybrid (Experimental)** (class-aware F1 `0.9358`, `50/50` normal-board `PASS`).
-- **Assembled PCB (Module B):** Preserves **Classical CV** (`Homography + NCC + Moments`); PCBA PatchCore and Siamese component networks are formally audited as infeasible on the single-board Enics/NanoNets dataset (`1` template board, `1` annotated pair) and implemented as clean extension interfaces (`app/models/pcba_extensions.py`).
-- **Fresh-Clone Artifact Setup & Launch (WSL2):**
-  ```bash
-  cd /mnt/d/coding/cv_idi
-  ~/.venvs/cv_idi_p2/bin/python scripts/setup_artifacts.py --verify   # or --rebuild-all on fresh clone
-  ~/.venvs/cv_idi_p2/bin/streamlit run main.py --server.port 8501 --server.address 0.0.0.0
-  # Open http://localhost:8501 in Windows browser
-  ```
-- **Licensing:** Licensed under **GNU AGPL-3.0** ([LICENSE](LICENSE)) due to `ultralytics` integration; third-party notices and MIT dataset attributions in [NOTICE](NOTICE).
-- **Phase 2 Technical Documentation:**
-  - [Phase 2 Architecture](docs/PHASE2_ARCHITECTURE.md)
-  - [Phase 2 Dataset Audit & Licensing](docs/PHASE2_DATASET_AUDIT.md)
-  - [Phase 2 Training Guide](docs/PHASE2_TRAINING_GUIDE.md)
-  - [Phase 2 Deployment Guide](docs/PHASE2_DEPLOYMENT_GUIDE.md)
-  - [Phase 2 Model Evaluation](docs/PHASE2_EVALUATION.md)
-  - [Phase 1 vs Phase 2 Comparison](docs/PHASE1_VS_PHASE2_EVALUATION.md)
-  - [Phase 2 Limitations & Licensing](docs/PHASE2_LIMITATIONS.md)
-  - [Third-Party Licenses & AGPL-3.0 Notice](NOTICE)
+This repository contains the consolidated **Phase 1 (Classical Computer Vision)** and **Phase 2 (Intelligent Multi-Model Computer Vision)** Automated Optical Inspection (AOI) platform for Printed Circuit Boards (PCBs).
+
+### Engineering Objectives
+1. **Preserve Deterministic Classical CV (Phase 1):** Maintain verifiable OpenCV pipelines for Bare PCB (Module A) and Assembled PCBA (Module B), including `PASS / FAIL / REVIEW` arbitration, SQLite history logging, and JSON/CSV/PDF report exports.
+2. **Supervised Bare PCB Classification (Phase 2 — YOLO11n):** Train and benchmark YOLO11 models on a leakage-free DeepPCB split across all six bare PCB defect classes, improving class-aware F1 from `0.3676` to `0.9324` while reducing median latency to `9.18 ms`.
+3. **Normal-Only Anomaly Screening (Phase 2 — PatchCore):** Build a nominal feature memory bank (`WideResNet-50-2`) from defect-free templates to compute image-level anomaly scores and spatial heatmaps without requiring labeled defect examples.
+4. **Evidence-Calibrated Hybrid Inspection:** Correlate Classical CV, YOLO11n, and PatchCore detections using validation-calibrated spatial matching (`IoU >= 0.25`) without double-counting physical defects or conflating anomaly scores with class confidence.
+5. **Reproducible Local Deployment:** Deliver an offline-capable 5-page Streamlit application supporting GPU acceleration, CPU fallback, SHA-256 artifact checks, and full unit/integration test coverage.
 
 ---
 
-## 1. Executive Summary & Project Overview
+## 2. System Architecture & Processing Pipeline
 
-The **Intelligent PCB Defect Inspection System** is an Automated Optical Inspection (AOI) software product developed for the 5th Semester Computer Vision curriculum (Course Code: ACSC502). It automates high-speed, sub-millimeter quality control for printed circuit board manufacturing using classical computer-vision algorithms.
-
-The system enforces strict architectural separation between two inspection regimes:
-1. **Module A: Bare PCB Fabrication Inspection:** Detects copper-layer trace defects on unpopulated circuit boards prior to component assembly (Open Circuits, Short Circuits, Mouse Bites, Spurs, Pin Holes, and Spurious Copper).
-2. **Module B: Assembled PCB Inspection (PCBA):** Detects surface-mount device (SMD / SMT) placement anomalies on populated boards (Missing Components, Shifted/Misaligned Components, and Rotated Components).
-
-Both modules share common, robust infrastructure: image ingestion, multi-check validation, classical filtering and enhancement, unified decision arbitrament (`PASS` / `FAIL` / `REVIEW`), SQLite audit logging, multi-format reporting (JSON, CSV, PDF), and a Streamlit AOI cockpit.
-
----
-
-## 2. System Architecture
+The system enforces strict domain separation between unpopulated copper pattern inspection (**Module A: Bare PCB**) and populated surface-mount assembly inspection (**Module B: PCBA**):
 
 ```
-                                  [ Input Images / Camera Streams ]
-                                                  │
-                                                  ▼
-                                 [ Image Acquisition & Validator ]
-                                 (Format, Bounds, Integrity, Contrast)
-                                                  │
-                                                  ▼
-                                 [ Common Preprocessing Subsystem ]
-                                 (Gaussian/Median Blur, CLAHE, Otsu)
-                                                  │
-                        ┌─────────────────────────┴─────────────────────────┐
-                        ▼                                                   ▼
-           [ MODULE A: BARE PCB ]                              [ MODULE B: PCBA ]
-           • ORB-RANSAC Alignment                              • Macro Board Homography
-           • Dual-Polarity Subtraction                         • Component ROI Extraction
-             - Deficit: Open, Mousebite, Pinhole               • Normalized Cross-Correlation (NCC)
-             - Excess: Short, Spur, Spurious Copper            • Central Moment Orientation Angle
-           • Morphological Opening Clean-up                    • Displacement Vector (dx, dy)
-           • Connected Component Analysis (CCA)                • Missing Component Detection
-           • DeepPCB Deterministic Rules                       • SMT Placement Tolerances
-                        │                                                   │
-                        └─────────────────────────┬─────────────────────────┘
-                                                  ▼
-                                 [ Unified Decision Arbiter Engine ]
-                                 • Decision: PASS / FAIL / REVIEW
-                                 • Severity: CRITICAL / MAJOR / MINOR
-                                 • Registration Inlier Validation
-                                                  │
-                        ┌─────────────────────────┼─────────────────────────┐
-                        ▼                         ▼                         ▼
-              [ SQLite Audit Log ]       [ Multi-Format Reports ]   [ Streamlit UI ]
-              • outputs/history.db       • Standardized JSON        • Dashboard
-              • Historical records       • Tabular Summary CSV      • Bare PCB Inspector
-              • Yield & Latency stats    • Official Audit PDF       • PCBA Inspector
+[ Uploaded / Benchmark Reference + Test Images ]
+                       │
+                       ▼
+      [ Image Acquisition & Pre-Flight Validator ]
+       (32–8192 px, format sanity, contrast >= 8.0)
+                       │
+         ┌─────────────┴─────────────┐
+         ▼                           ▼
+[ MODULE A: BARE PCB ]      [ MODULE B: ASSEMBLED PCBA ]
+ 4 Selectable Engines:       Classical SMT CV Retained:
+ 1. YOLO11n (Default)        • Global Homography Alignment
+ 2. PatchCore (Anomaly)      • 60 XML Component ROIs
+ 3. Classical CV (Phase 1)   • Normalized Cross-Correlation (±24 px)
+ 4. Hybrid (Experimental)    • Central Moments Orientation (Δθ)
+         │                    (PCBA DL & Siamese deferred — data limit)
+         └─────────────┬─────────────┘
+                       ▼
+       [ Unified Decision Engine (PASS / FAIL / REVIEW) ]
+                       │
+                       ▼
+   [ Overlays • SQLite History • JSON / CSV / PDF Reports ]
 ```
 
----
+### 2.1 Phase 1: Classical Computer Vision (Preserved Baseline)
+- **Shared Preprocessing:** Gaussian smoothing (`5×5`, `σ=1.0`), median filtering (`3×3`), CLAHE contrast normalization, Otsu binarization, and morphological opening/closing.
+- **Module A — Bare PCB (`app/inspection/bare_pcb/`):**
+  - **Registration:** `1,500` ORB keypoints + Lowe ratio test (`0.75`) + RANSAC homography (`inlier_ratio >= 0.40`, alignment error `<= 25.0 px`; degraded warps route to `REVIEW`).
+  - **Dual-Polarity Subtraction:** Separately isolates copper deficit (`Ref − Test`: `open`, `mouse_bite`, `pin_hole`) and copper excess (`Test − Ref`: `short`, `spur`, `spurious_copper`), extracted via 8-connectivity connected-component analysis (`area >= 12 px`) and topological rules.
+- **Module B — Assembled PCBA (`app/inspection/assembled_pcb/`):**
+  - Global board homography registration + XML nominal ROI extraction (`60` SMD components).
+  - Normalized Cross-Correlation (`TM_CCOEFF_NORMED`, `±24 px` search window) and central-moment orientation (`μ₂₀, μ₀₂, μ₁₁`) detecting **Missing**, **Shifted**, and **Rotated** components.
 
-## 3. Implemented Capabilities & Technical Modules
+### 2.2 Phase 2: YOLO11n Supervised Object Detection
+- **Candidates Benchmarked on Strict Validation (`n = 200`):** `yolo11n` vs. `yolo11s` (`imgsz=640`, `batch=16`, `AdamW`, cosine LR, `patience=12`, early-stopped at Epoch 40 on RTX 4060 Laptop GPU, `seed=42`, calibrated threshold `conf=0.45`).
+- **Selection Outcome:** **`yolo11n`** selected over `yolo11s` due to higher validation class-aware F1 (`0.8638` vs. `0.8453`), `3.5×` smaller weights (`5.25 MB` vs. `18.29 MB`), half peak VRAM (`55.8 MB` vs. `110.6 MB`), and `8.83 ms` validation latency (`10.14 MB` ONNX export also available).
 
-### 3.1 Common Infrastructure & Preprocessing
-- **Multi-Source Image Loading:** File paths, byte arrays, memory buffers, and web uploads with Windows path handling via `cv2.imdecode`.
-- **Pre-Flight Validation:** File size bounds ($<50\text{ MB}$), dimension bounds ($32\text{ to }8192\text{ px}$), whitelisted formats (`.jpg`, `.png`, `.bmp`, `.tif`), and photometric contrast variance checks ($\sigma \ge 8.0$) to reject blank or corrupted files.
-- **Classical Spatial Filtering:** Gaussian convolution ($5\times 5$, $\sigma=1.0$) for Gaussian sensor noise, median filtering for impulse noise, and bilateral filtering for edge preservation.
-- **Contrast Normalization:** Luminance-channel CLAHE (Contrast Limited Adaptive Histogram Equalization) in LAB color space.
-- **Binarization:** Otsu's intra-class variance minimization thresholding and adaptive local window thresholding.
-- **Mathematical Morphology:** Opening ($3\times 3$) to eliminate 1-pixel edge misregistration jitter; closing to seal conductor micro-voids; top-hat/black-hat transforms.
+### 2.3 Phase 2: PatchCore Unsupervised Anomaly Detection
+- **Methodology:** ImageNet-pretrained `wide_resnet50_2` (`IMAGENET1K_V1`) extracts `layer1` + `layer2` intermediate feature maps on `320×320` RGB inputs, applies `3×3` local neighborhood pooling, and forms uncompressed `768-dim` L2-normalized embeddings (`40×40 = 1,600` patches per board).
+- **Normal-Only Memory Bank:** Built exclusively from `773` unique defect-free templates in the training split; reduced via `1.0%` greedy k-center coreset subsampling (`12,368` patches, `18.12 MB` half-precision artifact).
+- **Scoring & Semantics:** `k = 9` nearest-neighbor reweighting + `σ = 4.0` Gaussian heatmap smoothing (validation-calibrated image threshold `0.397429`). Flags anomalous visual structure **only** — it does not classify the 6 DeepPCB defect types.
 
-### 3.2 Module A: Bare PCB Fabrication Pipeline
-- **Registration:** ORB feature extraction with Hamming-distance BFMatcher, Lowe's ratio test ($0.75$), and RANSAC affine transformation.
-- **Dual-Polarity Image Subtraction:**
-  - **Copper Deficit:** $\max(0, I_{\text{template}} - I_{\text{test}})$ (Missing copper: open, mousebite, pinhole).
-  - **Copper Excess:** $\max(0, I_{\text{test}} - I_{\text{template}})$ (Extra copper: short, spur, spurious copper).
-- **Candidate Extraction:** 8-connectivity Connected Component Analysis (CCA) measuring Area, Perimeter, Centroid, Bounding Box, Aspect Ratio ($W/H$), and Circularity ($4\pi A / P^2$).
-- **Deterministic Classification Rules:**
-  - `pin-hole`: Circular deficit ($C \ge 0.52$, $A \le 380\text{ px}$) enclosed in conductive trace.
-  - `open`: Elongated deficit ($AR \ge 1.7$ or $A \ge 180\text{ px}$) cutting across trace width.
-  - `mousebite`: Notch on conductor boundary.
-  - `copper`: Isolated copper blob on substrate ($\text{copper ratio} < 0.20$).
-  - `short`: Copper excess bridging adjacent conductors ($AR \ge 1.7$ or $A \ge 280\text{ px}$).
-  - `spur`: Conductor boundary protrusion.
-
-### 3.3 Module B: Assembled PCB (PCBA) Pipeline
-- **Board Alignment:** Homography transformation mapping test PCB to golden reference assembly space.
-- **Component Region Localization:** Parses nominal CAD/Pascal VOC XML coordinates or auto-segments component pads via morphological blackhat transforms.
-- **Normalized Cross-Correlation (NCC):** Sub-window correlation search ($\pm 24\text{ px}$) to determine matching coefficient $\gamma \in [-1, 1]$.
-- **SMT Placement Anomaly Rules:**
-  - `MISSING`: $\gamma < 0.42$ or ($\gamma < 0.58$ and edge density ratio $< 0.40$).
-  - `SHIFTED`: Displacement $\sqrt{\Delta x^2 + \Delta y^2} > 14\text{ px}$.
-  - `ROTATED`: Principal moment orientation deviation $|\Delta \theta| > 12^\circ$.
-
-### 3.4 Unified Decision Engine
-- **PASS:** Zero manufacturing defects detected; board released.
-- **FAIL:** One or more confirmed defects detected; flagged for rework.
-- **REVIEW:** Inconclusive result, registration inliers $< 0.40$, or alignment residual $> 25\text{ px}$. Unverified boards are never released as defect-free.
+### 2.4 Custom Hybrid Inspection Engine (Experimental)
+- Executes **Classical CV + YOLO11n + PatchCore** and correlates overlapping physical defects (`IoU >= 0.25` or center-containment `IoU >= 0.05`) so duplicate detections are merged cleanly while preserving per-detection source tags.
+- Validation-calibrated rules retain uncorroborated YOLO detections with `conf >= 0.55` and promote unmatched Classical CV regions only when corroborated by local PatchCore anomaly ratio (`>= 1.15`).
+- **Operational Role:** Kept selectable as an experimental audit mode; `YOLO11` remains the recommended default because Hybrid delivers only `+0.34` percentage points higher Class-Aware F1 (`0.9358` vs. `0.9324`) at `~46×` higher latency (`421.47 ms` vs. `9.18 ms`).
 
 ---
 
-## 4. Dataset Provenance, Scope & Licensing
+## 3. PCB Defect Categories
 
-| Dataset Domain | Candidate / Source | License & Terms | Resolution & Sensor | Implemented Categories |
-|---|---|---|---|---|
-| **Module A: Bare PCB** | **DeepPCB Benchmark** ([tangsanli5201/DeepPCB](https://github.com/tangsanli5201/DeepPCB)) | **MIT License** (Permissive Academic/Research; Copyright (c) 2018 tangsanli5201) | $640 \times 640$, Linear Scan CCD ($48\text{ px/mm}$) | Open, Short, Mousebite, Spur, Pin Hole, Spurious Copper (All 6 classes) |
-| **Module B: PCBA** | **Enics / NanoNets PCBA Benchmark** ([LalitPradhan/NanoNetsPCBChecker](https://github.com/LalitPradhan/NanoNetsPCBChecker)) | **Open Academic Benchmark** (Educational & non-commercial research use; commercial rights unestablished) | $3840 \times 2748$ Ultra-HD RGB Optical | Missing Components, Shifted Components, Rotated Components |
-
-### Explicit Dataset Permission & Licensing Verification
-1. **DeepPCB (Module A):** Verified under the permissive **MIT License** (Copyright (c) 2018 tangsanli5201). Permitted for research, modification, and distribution provided copyright notice and disclaimer are retained.
-2. **Enics / NanoNets PCBA (Module B):** Released as an open public academic dataset for computer vision benchmarking. Commercial rights are **not established** upstream; commercial deployment would require acquiring dedicated proprietary or licensed industrial imagery.
-3. **PCB-SAID (Module B Candidate):** *Printed Circuit Board - Surface-Mounted Device Assembly Inspection Dataset* (Mineo et al., ICCV Workshops 2023). **Investigation Finding:** Confirmed to be access-restricted and available solely upon individual written request to the authors, without an open public download repository. It is **not** an unrestricted public dataset.
-4. **Solder Bridge Scope Reduction:** Solder-bridge defect detection on macro optical imagery is scope-reduced due to lack of sub-millimeter microscopic resolution.
-
----
-
-## 5. Quantitative Benchmark Measurements & Performance Improvement
-
-Evaluation was conducted against ground truth annotations on both baseline and expanded test splits.
-
-### 5.1 Bare PCB Manufacturing Inspection (Module A) — Before vs. After Optimization
-
-| Evaluation Metric | Initial Baseline (10 Test Boards) | Post-Optimization (10 Test Boards) | Post-Optimization (Full 25 Test Boards) |
-|---|---|---|---|
-| **Evaluated Ground Truth Defects** | 74 defects | 74 defects | **180 defects** |
-| **True Positives (TP)** | 45 | 72 | **178** |
-| **False Positives (FP)** | 148 | 29 | **74** |
-| **False Negatives (FN)** | 29 | 2 | **2** |
-| **Detection Recall (Sensitivity)** | 60.81% | **97.30%** | **98.89%** |
-| **Precision** | 23.32% | **71.29%** | **70.63%** |
-| **F1-Score** | 0.3371 | **82.29%** | **82.41%** |
-| **Mean Bounding Box IoU** | 0.4298 | **0.7097** | **0.7090** |
-| **Mean Inspection Latency** | 60.97 ms | 44.99 ms | **33.55 ms (~29.8 FPS)** |
-| **Defect-Free Board Verification** | 100% PASS (0 FPs) | 100% PASS (0 FPs) | **100% PASS (0 FPs)** |
-
-#### Per-Class Recall Breakdown (Full 25 Test Boards, 180 Ground Truth Defects):
-- **Open Circuit (Type 1):** 34 / 34 detected (**100.0% Recall**)
-- **Short Circuit (Type 2):** 14 / 14 detected (**100.0% Recall**)
-- **Mouse Bite (Type 3):** 30 / 31 detected (**96.77% Recall**)
-- **Spur (Type 4):** 38 / 38 detected (**100.0% Recall**)
-- **Spurious Copper (Type 5):** 31 / 32 detected (**96.88% Recall**)
-- **Pin Hole (Type 6):** 31 / 31 detected (**100.0% Recall**)
-- **Critical Escapes (Open/Short):** **0 escapes** (100% safety on electrical fault classes)
-
-### 5.2 Assembled PCBA Inspection (Module B) — Before vs. After Optimization
-
-| Evaluation Metric | Initial Baseline | Post-Optimization |
+| Domain | Defect / Anomaly Class | Detection Mechanism |
 |---|---|---|
-| **Discrete SMT Components** | 60 components | 60 components |
-| **True Positives (TP)** | 6 | **9** |
-| **False Positives (FP)** | 4 | **5** |
-| **True Negatives (TN)** | 42 | **41** |
-| **False Negatives (FN)** | 8 | **5** |
-| **Precision** | 60.0% | **64.29%** |
-| **Recall** | 42.86% | **64.29%** |
-| **F1-Score** | 0.500 | **64.29%** |
-| **Missing Component Accuracy** | 100% (`53_ac` caught) | **100% (`53_ac` caught)** |
-| **Defect-Free Board Verification** | 100% PASS (0 FPs) | **100% PASS (0 FPs)** |
-| **Mean Latency per Board** | 219.34 ms | **198.40 ms (~5.0 FPS)** |
+| **Bare PCB (Module A)** | `0: open`, `1: short`, `2: mouse_bite`, `3: spur`, `4: pin_hole`, `5: spurious_copper` | **YOLO11n** (supervised), **Classical CV** (dual-polarity + CCA), **Hybrid**; **PatchCore** outputs anomaly score & heatmap |
+| **Assembled PCBA (Module B)** | `Missing Component`, `Shifted Component`, `Rotated Component` | **Classical SMT CV** (`Homography + XML ROIs + NCC + Central Moments`) |
 
 ---
 
-## 6. Project Directory Structure
+## 4. Dataset Preparation & Group-Disjoint Splits
+
+### 4.1 DeepPCB Bare PCB Benchmark
+- **Source:** [`tangsanli5201/DeepPCB`](https://github.com/tangsanli5201/DeepPCB) (Tang et al., 2019, `arXiv:1902.06197`), `1,500` template–test pairs (`640×640` RGB, `10,013` ground-truth boxes), MIT License.
+- **Leakage Audit & Quarantine (`artifacts/manifests/deeppcb_split_manifest.json`):** Because upstream splits share master board layouts/groups between train and test, `168` overlapping upstream test pairs (`1,045` boxes) were quarantined. Verified **`0` shared master group IDs** and **`0` shared template SHA-256 hashes** across Train, Validation, and Strict Test (`split_hash = 2e0201911606dbc92cf2a5773290f6717dc532bd2dd86ed47b74d389d1c0e6b3`, `seed = 42`):
+
+| Split | Image Pairs | GT Boxes | Master Board Groups | Usage Policy |
+|---|---:|---:|---|---|
+| **Train** | 775 | 5,508 | `group00041`, `13000`, `20085`, `92000` | YOLO11 training & PatchCore (`773` unique normal templates) |
+| **Validation** | 200 | 1,185 | `group44000`, `50600`, `77000` | Model selection & threshold calibration |
+| **Strict Test** | **332** | **2,095** | `group12000`, `12100`, `12300`, `90100` | Untouched unseen-group benchmark evaluation |
+| **Quarantined** | 168 | 1,045 | Overlapping upstream `test.txt` groups | Excluded from generalization evaluation |
+| **Legacy Curated Holdout\*** | 25 | 180 | `00041000`–`00041024` (`group00041`) | Preserved Phase 1 `BarePCBEvaluator` check only |
+
+*\*Note: The 25-pair curated holdout shares `group00041` with `Train` and is strictly isolated from Phase 2 generalization metrics.*
+
+### 4.2 Assembled PCBA Benchmark
+- **Source:** Enics / NanoNets PCBA Checker (`https://github.com/LalitPradhan/NanoNetsPCBChecker`, MIT License) — `1` reference template (`template_pcba_01.jpg`), `1` defective test board (`test_pcba_01_defective.jpg`, `60` XML component specifications), plus synthetic tolerance validation boards.
+- **PCBA Deep Learning Audit:** `PCB-SAID` (Mineo et al., ICCVW 2023) was verified access-restricted, and `1` reference board is insufficient to train PCBA PatchCore or Siamese ROI networks. Both are formally documented as deferred extension interfaces in `app/models/pcba_extensions.py`.
+
+---
+
+## 5. Evaluation Metrics & Quantitative Comparison
+
+### 5.1 Strict Group-Disjoint Test Set (`n = 332` Unseen-Group Pairs, `2,095` GT Boxes, `IoU >= 0.33`)
+
+| Approach | Loc F1 | Class-Aware F1 | Precision | Recall | Mean IoU | Median Latency | Throughput | Role |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **Classical CV (Phase 1)** | 0.6791 | 0.3676 | 0.2844 | 0.5193 | 0.6759 | 362.68 ms | 2.8 FPS | Baseline |
+| **YOLO11n (`conf=0.45`)** | 0.9417 | **0.9324** | 0.9048 | **0.9618** | 0.8680 | **9.18 ms** | **108.9 FPS** | **Default** |
+| **Hybrid (Experimental)** | **0.9451** | **0.9358** | **0.9121** | 0.9609 | **0.8682** | 421.47 ms | 2.2 FPS | Audit Only |
+
+- **YOLO11n COCO Detection Metrics (Strict Test):** `mAP@0.5 = 0.9674`, `mAP@0.5:0.95 = 0.7572`.
+- **Hybrid Decision Distribution (Strict Test):** On `332` defective boards: `285 FAIL`, `47 REVIEW`, `0 PASS`; on `50` normal boards: `50 PASS`, `0 FAIL`, `0 REVIEW`.
+- **PatchCore Anomaly Screening (`332` normal vs. `332` defective, `thr = 0.397429`):** Image-level `AUROC = 0.7848`, `F1 = 0.6806`, `Precision = 0.7326`, `Sensitivity = 0.6355`, `Specificity = 0.7681`, `Normal FPR = 0.2319`, median latency `21.41 ms` (`46.7 FPS`). *Pixel AUROC / AUPRO are N/A because DeepPCB provides bounding boxes rather than pixel masks.*
+- **Legacy Phase 1 Evaluators (Isolated Protocols):**
+  - `BarePCBEvaluator` (25 curated pairs, class-agnostic `IoU >= 0.33`, Windows OpenCV `5.0.0.93`): `Localization F1 = 0.8241`, `P = 0.7063`, `R = 0.9889`, `60.2 ms` (WSL OpenCV `5.1.0.95`: `F1 = 0.8090`).
+  - `PCBAEvaluator` (60 components): `P = 0.6429`, `R = 0.6429`, `F1 = 0.6429` (`9 TP, 41 TN, 5 FP, 5 FN`).
+
+---
+
+## 6. Installation, Environment & Artifact Setup
+
+### 6.1 Environment Requirements
+- **Phase 1 Only (CPU / OpenCV / Streamlit):** Python `3.11+` using `requirements.txt`.
+- **Full Phase 1 + Phase 2 (WSL2 Ubuntu + NVIDIA CUDA GPU recommended):** Python `3.12`, PyTorch `>= 2.6.0`, TorchVision `>= 0.21.0`, Ultralytics `>= 8.3.0`, ONNX Runtime `>= 1.19.0` via `requirements-phase2.txt`.
+
+```bash
+# Phase 1 + Phase 2 Virtual Environment (WSL2 / Linux)
+python3 -m venv ~/.venvs/cv_idi_p2
+source ~/.venvs/cv_idi_p2/bin/activate
+pip install --upgrade pip
+pip install -r requirements-phase2.txt
+```
+
+### 6.2 Model Artifact Setup & SHA-256 Verification
+Model weights (`.pt`, `.onnx`) and `.npz` memory banks are excluded from Git tracking. On a fresh clone, verify existing artifacts or reproducibly rebuild them via `scripts/setup_artifacts.py`:
+
+```bash
+# Verify artifact metadata, versions, and SHA-256 checksums
+python scripts/setup_artifacts.py --verify
+
+# Or download DeepPCB and rebuild YOLO11n + PatchCore artifacts from scratch
+python scripts/setup_artifacts.py --rebuild-all
+```
+
+### 6.3 Launch Application & Verification
+```bash
+# Launch the 5-page Streamlit AOI Application (offline-ready after artifact setup)
+streamlit run main.py --server.port 8501 --server.address 0.0.0.0
+# Open http://localhost:8501
+
+# Run full automated test suite
+pytest -v
+
+# Run Phase 1 and Phase 2 workflow verification scripts
+python scripts/verify_workflow.py
+python scripts/verify_phase2.py
+
+# Regenerate the final 10-slide presentation deliverable
+python deliverables/presentation_source.py
+```
+
+---
+
+## 7. Repository Structure
 
 ```
-pcb-inspection-system/
-│
+cv_idi/
 ├── app/
-│   ├── __init__.py
-│   ├── config.py                     # Master configuration dataclasses
-│   │
-│   ├── acquisition/
-│   │   ├── __init__.py
-│   │   ├── loader.py                 # Multi-source safe image loader
-│   │   └── validator.py              # Pre-flight format & contrast validator
-│   │
-│   ├── preprocessing/
-│   │   ├── __init__.py
-│   │   ├── filters.py                # Gaussian, median, bilateral filters
-│   │   ├── enhancement.py            # CLAHE & histogram equalization
-│   │   ├── thresholding.py           # Otsu & adaptive thresholding
-│   │   ├── morphology.py             # Opening, closing, gradients, top-hat
-│   │   └── pipeline.py               # Preprocessing orchestrator & stage logger
-│   │
-│   ├── inspection/
-│   │   ├── __init__.py
-│   │   ├── registration.py           # ORB-RANSAC affine & homography alignment
-│   │   ├── decision_engine.py        # Unified PASS / FAIL / REVIEW decision arbiter
-│   │   │
-│   │   ├── bare_pcb/
-│   │   │   ├── __init__.py
-│   │   │   ├── diff_analyzer.py      # Dual-polarity subtractive difference
-│   │   │   ├── defect_extractor.py   # Connected components & contour features
-│   │   │   ├── classifier.py         # Classical DeepPCB rule categorizer
-│   │   │   └── pipeline.py           # Bare PCB end-to-end inspection pipeline
-│   │   │
-│   │   └── assembled_pcb/
-│   │       ├── __init__.py
-│   │       ├── component_detector.py # XML specification loader & auto-segmentation
-│   │       ├── anomaly_analyzer.py   # NCC template matching & moment orientation
-│   │       └── pipeline.py           # PCBA end-to-end inspection pipeline
-│   │
-│   ├── evaluation/
-│   │   ├── __init__.py
-│   │   ├── metrics.py                # TP, FP, TN, FN, Precision, Recall, F1, IoU
-│   │   ├── evaluator_bare.py         # DeepPCB ground truth benchmark runner
-│   │   └── evaluator_pcba.py         # PCBA ground truth benchmark runner
-│   │
-│   ├── reporting/
-│   │   ├── __init__.py
-│   │   ├── json_reporter.py          # Structured JSON audit generator
-│   │   ├── csv_reporter.py           # Tabular CSV export
-│   │   └── pdf_reporter.py           # ReportLab inspection audit PDF report
-│   │
-│   ├── storage/
-│   │   ├── __init__.py
-│   │   └── history_manager.py        # SQLite persistent audit store
-│   │
-│   └── ui/
-│       ├── __init__.py
-│       ├── components.py             # Reusable cards, badges & CSS styling
-│       ├── page_dashboard.py         # Page 1: AOI Executive Dashboard
-│       ├── page_bare_pcb.py          # Page 2: Bare PCB Interactive Inspector
-│       ├── page_assembled_pcb.py     # Page 3: PCBA Interactive Inspector
-│       ├── page_history.py           # Page 4: Inspection Audit History & Search
-│       └── page_system_info.py       # Page 5: Architecture, Specs & Limitations
-│
-├── configs/
-│   ├── default_config.yaml           # Master system parameters
-│   ├── bare_pcb_config.yaml          # Bare PCB thresholds & kernel sizes
-│   └── pcba_config.yaml              # SMT component placement tolerances
-│
-├── datasets/
-│   ├── bare_pcb/                     # Curated DeepPCB images, templates, annotations
-│   └── assembled_pcb/                # Curated PCBA images, templates, XML annotations
-│
-├── outputs/
-│   ├── intermediate/                 # Intermediate processing visualizations
-│   ├── reports/                      # Generated JSON, CSV, and PDF reports
-│   └── history/                      # SQLite database: inspection_history.db
-│
-├── tests/
-│   ├── test_acquisition.py           # Ingestion and validator tests
-│   ├── test_preprocessing.py         # Filtering, thresholding, morphology tests
-│   ├── test_bare_pcb.py              # Bare PCB difference & classification tests
-│   ├── test_assembled_pcb.py         # PCBA missing, shift, rotation tests
-│   ├── test_decision_engine.py       # Decision arbiter & severity tests
-│   ├── test_reporting.py             # JSON, CSV, and PDF generation tests
-│   └── test_evaluation.py            # IoU math & confusion matrix tests
-│
-├── docs/
-│   ├── architecture/                 # Architecture design document
-│   ├── methodology/                  # Mathematical CV formulations
-│   ├── screenshots/                  # Real intermediate processing images
-│   └── Phase_1_Presentation.pptx     # Exact 12-slide Phase 1 presentation
-│
-├── main.py                           # Streamlit application entry point
-├── generate_ppt.py                   # Automated 12-slide presentation generator
-├── requirements.txt                  # Production dependencies
-├── Dockerfile                        # Containerized deployment definition
-├── pytest.ini                        # Pytest configuration
-├── conftest.py                       # Pythonpath fixture
-├── .gitignore                        # Git exclusion rules
-└── README.md                         # Complete project documentation
+│   ├── config.py                     # Configuration dataclasses & schema defaults
+│   ├── acquisition/                  # Multi-source image loader & format/contrast validator
+│   ├── preprocessing/                # Gaussian/median filters, CLAHE, Otsu, morphology
+│   ├── inspection/                   # Registration, decision arbiter, Bare PCB & PCBA pipelines
+│   ├── models/                       # YOLO11 wrapper, PatchCore screener, metadata & PCBA stubs
+│   ├── training/                     # Dataset split/prep, YOLO trainer, PatchCore trainer
+│   ├── inference/                    # Bare PCB 4-mode router & hybrid correlation engine
+│   ├── evaluation/                   # Phase 1 evaluators + strict Phase 2 evaluator
+│   ├── reporting/                    # JSON, CSV, and ReportLab PDF generators
+│   ├── storage/                      # SQLite persistent inspection audit history
+│   └── ui/                           # 5-page Streamlit interface (Dashboard, Bare PCB, PCBA, History, Specs)
+├── artifacts/
+│   ├── selected_models.json          # Selected YOLO11n & PatchCore provenance + SHA-256 metadata
+│   └── manifests/                    # Split manifest, training summaries, Phase 2 evaluation JSON
+├── configs/                          # YAML specs for Phase 1, YOLO11, PatchCore & Hybrid routing
+├── datasets/                         # Curated sample subsets & XML/TXT metadata
+├── deliverables/                     # Final 10-slide presentation (.pptx), source script & QA report
+├── docs/                             # Phase 1 & Phase 2 technical architecture, audit & eval docs
+├── outputs/                          # Gitkept runtime folders (history DB, intermediate, reports)
+├── scripts/                          # Dataset download, prep, training, evaluation & artifact setup
+├── tests/                            # 45 automated unit and integration tests
+├── LICENSE                           # GNU AGPL-3.0 license
+├── NOTICE                            # Third-party attributions & dataset license terms
+├── requirements.txt                  # Phase 1 dependencies
+└── requirements-phase2.txt           # Full Phase 1 + Phase 2 ML/DL dependencies
 ```
 
 ---
 
-## 7. Installation & Execution Guide
+## 8. Deployment Limitations
 
-### 7.1 Local Python Environment Setup
-```bash
-# 1. Clone or navigate to project directory
-cd d:\coding\CV
-
-# 2. Create and activate virtual environment (optional but recommended)
-python -m venv venv
-venv\Scripts\activate   # On Windows
-# source venv/bin/activate # On Linux/macOS
-
-# 3. Install production dependencies
-pip install -r requirements.txt
-
-# 4. Execute automated test suite (verifies all 28 tests pass)
-pytest -v
-
-# 5. Launch the Streamlit AOI Application
-streamlit run main.py
-```
-Open browser at: `http://localhost:8501`
-
-### 7.2 Docker Deployment
-```bash
-# Build production Docker container
-docker build -t pcb-aoi-phase1 .
-
-# Run container exposing port 8501
-docker run -p 8501:8501 pcb-aoi-phase1
-```
-
-### 7.3 Generate Exact 12-Slide Presentation
-```bash
-python generate_ppt.py
-```
-Outputs to: `docs/Phase_1_Presentation.pptx`
+- **Uploaded Image Scope Only:** Inspects uploaded or curated benchmark image pairs offline; does not provide live industrial camera capture, PLC triggers, conveyor control, or robotic sorting.
+- **PCBA Deep Learning & Siamese Deferred:** Retained Classical SMT CV on Module B because available open PCBA data (`1` reference + `1` defective board) is insufficient for deep-learning generalization without inventing pairs.
+- **PatchCore False-Positive Rate & Missing Pixel Masks:** Unseen normal boards show a `23.19%` FPR at the calibrated operating threshold, and DeepPCB does not include pixel-level ground-truth masks for pixel AUROC/AUPRO evaluation.
+- **Hybrid Compute Overhead:** Combining ORB-RANSAC, OpenCV subtraction, WideResNet-50-2, and YOLO11n runs at `421.47 ms` (`2.2 FPS`) vs. `9.18 ms` (`108.9 FPS`) for standalone YOLO11n.
+- **Domain Boundaries:** DeepPCB comprises clean `640×640` binary-pattern board crops; real camera glare, lens distortion, and solder textures require domain-specific industrial calibration.
 
 ---
 
-## 8. Faculty Demonstration Guide (Step-by-Step Viva & Presentation)
+## 9. Licensing & Third-Party Notices
 
-This step-by-step walkthrough is structured for faculty evaluation, project viva, and live demonstration:
-
-### Step 1: Open the Industrial Dashboard (`Page 1`)
-- Run `streamlit run main.py` and open `http://localhost:8501`.
-- Review the top KPI metric cards: Total Inspections, Bare PCB runs, PCBA runs, Yield Pass Rate (%), and Mean Latency (ms).
-- Explain how SQLite audit persistence ([outputs/history/inspection_history.db](file:///d:/coding/CV/outputs/history/inspection_history.db)) guarantees traceable quality logging without data loss.
-
-### Step 2: Demonstrate Bare PCB Manufacturing Inspection (`Page 2`)
-- Under Image Acquisition Source, select **Curated DeepPCB Benchmark Samples**.
-- Select board `00041000` with **Defective Board** mode.
-- Click **Start Classical AOI Inspection**.
-- **Observe Verdict:** Highlights **`FAIL`** badge with detected manufacturing defects.
-- Review tabs:
-  - **Tab 1 (Bounding Boxes):** Color-coded bounding boxes identifying Open circuits, Shorts, Mouse bites, and Pin holes.
-  - **Tab 2 (Dual-Polarity Map):** Blue channel represents copper deficit (missing traces); Red channel represents copper excess (shorts/spurs).
-  - **Tab 3 (Contours & Mask):** Cleaned morphological defect mask isolating defect boundaries.
-  - **Tab 4 (Alignment & Registration):** Sub-pixel ORB-RANSAC alignment residual ($\approx 0.00\text{ px}$).
-- **Demonstrate Defect-Free Pass:** Switch test target to **Defect-Free Reference (Pass Test)**. Click inspect. Observe **`PASS`** with exactly **0 false alarms**.
-
-### Step 3: Demonstrate Assembled PCBA Inspection (`Page 3`)
-- Under Acquisition Source, select **Curated PCBA Industrial Benchmark**.
-- Select **Defective Board (Missing 53_ac, Rotated 47/48, Shifted)**.
-- Click **Execute SMT Component Placement Inspection**.
-- **Observe Verdict:** Highlights **`FAIL`** with 14 placement anomalies.
-- Highlight critical detection:
-  - **Missing Component:** Part `53_ac` cleanly detected via NCC score collapse to $0.330$ ($<0.42$ threshold).
-  - **Rotated Components:** Angular deviations $|\Delta \theta| > 12^\circ$ detected via central moment principal axis analysis.
-  - **Shifted Components:** Lateral displacements $\sqrt{\Delta x^2 + \Delta y^2} > 14\text{ px}$.
-- **Demonstrate Defect-Free Pass:** Select **Defect-Free Reference Board (Pass Test)**. Click inspect. Observe **`PASS`** with 0 false anomalies.
-
-### Step 4: Show Intermediate Image-Processing Stages
-- In both inspection modules, navigate to intermediate stages tabs.
-- Demonstrate classical CV operations in action: Gaussian denoising, CLAHE contrast equalization, Otsu variance-minimization binarization, morphological opening ($3\times 3$) and closing ($7\times 7$), and Canny gradient extraction.
-
-### Step 5: Demonstrate the Decision Arbiter Engine (`PASS` / `FAIL` / `REVIEW`)
-- Explain the 3-state industrial arbiter logic:
-  - **`PASS`:** 0 defects detected; board cleared for production.
-  - **`FAIL`:** Verified defect detected; flagged for rework with severity tagging (`CRITICAL`, `MAJOR`, `MINOR`).
-  - **`REVIEW`:** Uncertain alignment or degraded contrast; prevents unverified boards from escaping into production.
-
-### Step 6: Export Multi-Format Inspection Reports
-- At the bottom of either inspection page, demonstrate immediate one-click report downloads:
-  - **JSON Report:** Machine-readable MES record with defect coordinates and execution metadata.
-  - **CSV Report:** Tabular defect register ready for statistical process control (SPC).
-  - **PDF Report:** Publication-grade audit document compiled with ReportLab.
-
-### Step 7: Review Inspection History (`Page 4`)
-- Open the **Inspection History** page.
-- Demonstrate filtering by inspection domain (Bare PCB vs. PCBA) and decision outcome (`PASS`, `FAIL`, `REVIEW`).
-- Click on any inspection record to view its stored defect summary and timestamp.
-
-### Step 8: Explain Technical Boundaries & Phase 2 Proposal (`Page 5` & Slides 11–12)
-- Clearly present Phase 1 classical CV boundaries: illumination/reflection sensitivity, non-rigid board warpage, rigid heuristic thresholds.
-- Detail the proposed Phase 2 deep-learning roadmap: YOLOv11/RT-DETR one-stage detection for bare PCB, Siamese contrastive networks for PCBA, and PatchCore memory-bank unsupervised anomaly detection.
-
----
-
-## 9. Test Execution Verification
-
-Run pytest across all modules:
-```bash
-pytest -v
-```
-**Output:**
-```
-============================= test session starts =============================
-platform win32 -- Python 3.14.0, pytest-8.2.2, pluggy-1.6.0
-rootdir: D:\coding\CV
-configfile: pytest.ini
-testpaths: tests
-collected 28 items
-
-tests/test_acquisition.py::test_validator_file_not_found PASSED          [  3%]
-tests/test_acquisition.py::test_validator_unsupported_extension PASSED   [  7%]
-tests/test_acquisition.py::test_validator_empty_file PASSED              [ 10%]
-tests/test_acquisition.py::test_validator_blank_low_contrast PASSED      [ 14%]
-tests/test_acquisition.py::test_validator_valid_image PASSED             [ 17%]
-tests/test_acquisition.py::test_loader_real_dataset_image PASSED         [ 21%]
-tests/test_assembled_pcb.py::test_pcba_pass_on_identical PASSED          [ 25%]
-tests/test_assembled_pcb.py::test_pcba_fail_on_defective PASSED          [ 28%]
-tests/test_assembled_pcb.py::test_xml_spec_loader PASSED                 [ 32%]
-tests/test_bare_pcb.py::test_bare_pcb_pass_on_identical PASSED           [ 35%]
-tests/test_bare_pcb.py::test_bare_pcb_fail_on_defective PASSED           [ 39%]
-tests/test_bare_pcb.py::test_difference_analyzer PASSED                  [ 42%]
-tests/test_decision_engine.py::test_decision_engine_pass PASSED          [ 46%]
-tests/test_decision_engine.py::test_decision_engine_fail_critical PASSED [ 50%]
-tests/test_decision_engine.py::test_decision_engine_review_on_bad_alignment PASSED [ 53%]
-tests/test_evaluation.py::test_iou_identical_boxes PASSED                [ 57%]
-tests/test_evaluation.py::test_iou_disjoint_boxes PASSED                 [ 60%]
-tests/test_evaluation.py::test_iou_half_overlap PASSED                   [ 64%]
-tests/test_evaluation.py::test_detection_metrics_perfect_match PASSED    [ 67%]
-tests/test_evaluation.py::test_detection_metrics_fp_and_fn PASSED        [ 71%]
-tests/test_preprocessing.py::test_filters PASSED                         [ 75%]
-tests/test_preprocessing.py::test_enhancement_clahe PASSED               [ 78%]
-tests/test_preprocessing.py::test_thresholding_otsu PASSED               [ 82%]
-tests/test_preprocessing.py::test_morphology_open_close PASSED           [ 85%]
-tests/test_preprocessing.py::test_preprocessing_pipeline PASSED          [ 89%]
-tests/test_reporting.py::test_json_reporting PASSED                      [ 92%]
-tests/test_reporting.py::test_csv_reporting PASSED                       [ 96%]
-tests/test_reporting.py::test_pdf_reporting PASSED                       [100%]
-
-====================== 28 passed in 1.27s ======================
-```
-
----
-
-## 10. Observed Phase 1 Limitations & Phase 2 Proposal
-
-### 10.1 Phase 1 Classical Vision Limitations
-1. **Photometric & Illumination Sensitivity:** Specular reflections on metallic solder joints and non-uniform lighting cause false difference blobs in subtractive comparison.
-2. **Sub-Pixel Registration Artifacts:** Non-rigid board warpage cannot be completely resolved by global affine/homography transforms, necessitating morphological opening which can slightly erode very small defects.
-3. **Rigid Rule Thresholding:** Deterministic geometric cutoffs struggle with edge cases where defects exhibit hybrid properties (e.g. wide mousebite vs. mild open trace).
-4. **Fine-Pitch Solder Bridging:** Detecting sub-millimeter solder bridges between fine-pitch IC leads requires microscopic optical magnification or X-ray inspection.
-
-### 10.2 Phase 2 Deep Learning Proposal
-1. **Module A (Bare PCB):** YOLOv11 / RT-DETR one-stage object detection directly on multi-scale bare PCB images to eliminate template difference sensitivity.
-2. **Module B (PCBA):** Siamese Feature Matching Networks trained via contrastive loss to match components invariant to vendor laser markings and ambient glare.
-3. **Unsupervised Anomaly Detection:** PatchCore / FastFlow memory bank architectures trained purely on defect-free boards to flag novel defects without labeled defect data.
-
----
-
-## 11. Final Acceptance Checklist
-
-- [x] Both Bare PCB and Assembled PCB inspection modules exist.
-- [x] Each module has an actual, dedicated classical CV implementation.
-- [x] Image acquisition and validation work with format, bounds, and contrast checks.
-- [x] Preprocessing produces inspectable intermediate outputs (filters, CLAHE, Otsu, morphology).
-- [x] Reference-image comparison works (ORB-RANSAC alignment).
-- [x] Selected defect categories detected and localised (6 bare PCB classes, 3 PCBA classes).
-- [x] Unified decision engine produces PASS, FAIL, or REVIEW with severity tags.
-- [x] Streamlit web application executes successfully across all 5 pages.
-- [x] Inspection reports generated and exportable (JSON, CSV, Official PDF).
-- [x] Actual performance metrics calculated against ground truth annotations (No fabrication).
-- [x] Representative test cases executed (Defective and defect-free boards).
-- [x] Automated tests pass (28/28 unit and integration tests passing).
-- [x] Installation and execution instructions documented.
-- [x] Project runs reproducibly via local venv and Dockerfile.
-- [x] Actual demonstration screenshots captured and saved in `docs/screenshots/`.
-- [x] Exact 12-slide Phase 1 presentation generated (`docs/Phase_1_Presentation.pptx`).
-- [x] Phase 1 limitations and Phase 2 roadmap documented.
-- [x] Phase 2 YOLO11n & YOLO11s trained and benchmarked (`yolo11n` selected: strict `test` mAP@0.5 `0.9674`, class-aware F1 `0.9324`).
-- [x] Phase 2 PatchCore normal-only anomaly detector trained and evaluated (strict `test` image AUROC `0.7848`).
-- [x] Phase 2 Hybrid mode (experimental), UI integration, reporting, automated tests, and Phase 1 vs Phase 2 comparison completed.
-- [x] Zero fabricated results or unsupported claims exist.
+- **Combined Phase 2 Software:** Licensed under **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE) — due to integration with `ultralytics` YOLO11. Exporting to ONNX allows decoupled inference under `onnxruntime` (MIT) if Ultralytics is removed from runtime packaging.
+- **PyTorch / TorchVision (`WideResNet-50-2 IMAGENET1K_V1`):** Permissive BSD-style open-source components.
+- **DeepPCB Dataset:** MIT License, Copyright (c) 2018 tangsanli5201 (Tang et al., 2019, `arXiv:1902.06197`; upstream README specifies research use).
+- **Enics / NanoNets PCBA Benchmark:** MIT License upstream (`LalitPradhan/NanoNetsPCBChecker`); see [NOTICE](NOTICE) for complete third-party terms and attributions.
+- **Detailed Phase 2 Documentation:** See [Phase 2 Architecture](docs/PHASE2_ARCHITECTURE.md), [Dataset Audit](docs/PHASE2_DATASET_AUDIT.md), [Training Guide](docs/PHASE2_TRAINING_GUIDE.md), [Deployment Guide](docs/PHASE2_DEPLOYMENT_GUIDE.md), [Phase 2 Evaluation](docs/PHASE2_EVALUATION.md), [Phase 1 vs. Phase 2 Comparison](docs/PHASE1_VS_PHASE2_EVALUATION.md), and [Limitations](docs/PHASE2_LIMITATIONS.md).

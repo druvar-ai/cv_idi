@@ -27,6 +27,8 @@ wheels/
 # Pytest & Coverage
 .pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 
 # Streamlit & IDEs
@@ -36,19 +38,25 @@ htmlcov/
 *.swp
 *.swo
 
-# Environment & Secrets
+# Environment Files & Secrets
 .env
 .env.*
 *.key
 *.pem
 *.pfx
+*.secret
+secrets/
 
-# OS Specific
+# OS & Editor Temporary Files
 .DS_Store
 Thumbs.db
 Desktop.ini
+*.tmp
+*.bak
 
-# Transient Runtime Databases & Inspection Output Artifacts
+# Runtime Logs, Databases & Transient Outputs
+*.log
+logs/
 outputs/history/*.db
 outputs/history/*.db-journal
 outputs/intermediate/*
@@ -56,15 +64,21 @@ outputs/intermediate/*
 outputs/reports/*
 !outputs/reports/.gitkeep
 
-# Phase 2 Datasets, Training Runs & Local Caches (Reproducible via scripts/)
+# External Datasets, Training Runs & Model Checkpoints (Reproducible via scripts/)
 datasets/deeppcb_full/
 datasets/yolo_bare_pcb/
 runs/
 *.pt
+*.pth
 *.onnx
-!artifacts/**/metadata.json
+*.safetensors
 artifacts/**/*.npz
 artifacts/**/*.pkl
 artifacts/**/*.npy
 artifacts/**/*.pt
+artifacts/**/*.pth
 artifacts/**/*.onnx
+!artifacts/**/metadata.json
+!artifacts/**/results.csv
+!artifacts/selected_models.json
+!artifacts/manifests/*.json
